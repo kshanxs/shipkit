@@ -1,6 +1,6 @@
 ---
 name: kit-break
-description: "The Break & Test kit: one command that proves a change by running the break-and-test skills in order (harden, bug-sweep, load-sim with perf-watch, ship-check, then one triage-report), skipping each step that does not apply and holding back each one that cannot run yet, with the reason. Three tiers: quick (default: harden the changed areas, review the new commits, one report), full (adds a load simulation and performance stats on the local stack) and launch (adds the launch-readiness audit). Use when the user says /break, 'break and test', 'run all the tests skills', 'prove it', 'test everything' or 'is this solid', or after building a feature."
+description: "The Break & Test kit: one command that proves a change by running the break-and-test skills in order (harden, bug-sweep, ui-sweep when web files changed, load-sim with perf-watch, ship-check, then one triage-report), skipping each step that does not apply and holding back each one that cannot run yet, with the reason. Three tiers: quick (default: harden the changed areas, review the new commits, one report), full (adds a load simulation and performance stats on the local stack) and launch (adds the launch-readiness audit). Use when the user says /break, 'break and test', 'run all the tests skills', 'prove it', 'test everything' or 'is this solid', or after building a feature."
 ---
 
 # Break & Test kit
@@ -22,7 +22,7 @@ Show the plan to the user as it is: every step is **run**, **skip** (does not ap
 
 | Tier | Steps it can run |
 |---|---|
-| quick | harden → bug-sweep → triage-report |
+| quick | harden → bug-sweep → ui-sweep (web files changed) → triage-report |
 | full | + load-sim with perf-watch alongside (local stack only) |
 | launch | + ship-check |
 
@@ -36,6 +36,8 @@ what its row says, following that skill's own rules. Load a skill only when its 
   only measure a broken build.
 - **bug-sweep**: review the new commits (mode A); in full and launch with no new commits, sweep one
   area (mode B). Verify every finding before it is reported.
+- **ui-sweep**: when web front-end files changed (or the request is about the interface), audit
+  the changed screens for layout, responsive, accessibility and interaction bugs and fix them.
 - **load-sim** and **perf-watch** together: perf-watch collects while load-sim runs, on the local
   stack and a scratch database only.
 - **ship-check**: read-only; its report is its own.

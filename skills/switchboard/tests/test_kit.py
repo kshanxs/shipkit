@@ -102,11 +102,17 @@ class Facts(Repo):
 class BreakKit(Repo):
     def test_nothing_changed_nothing_to_break(self):
         s = self.states("break")
-        self.assertEqual(s, {"harden": "skip", "bug-sweep": "skip", "triage-report": "skip"})
+        self.assertEqual(s, {"harden": "skip", "bug-sweep": "skip", "ui-sweep": "skip", "triage-report": "skip"})
 
     def test_a_change_is_hardened_swept_and_reported(self):
         self.commit("apps/api/app/invoices.py")
-        self.assertEqual(self.states("break"), {"harden": "run", "bug-sweep": "run", "triage-report": "run"})
+        self.assertEqual(self.states("break"), {"harden": "run", "bug-sweep": "run", "ui-sweep": "skip", "triage-report": "run"})
+
+    def test_a_web_change_gets_a_ui_sweep(self):
+        self.commit("apps/web/src/main.ts")
+        s = self.states("break")
+        self.assertEqual(s["ui-sweep"], "run")
+        self.assertIn("ui-sweep", {x.skill: x.reason for x in kit.plan("break", self.facts())}["triage-report"])
 
     def test_tiers_add_load_and_the_launch_audit(self):
         self.commit("apps/api/app/invoices.py")

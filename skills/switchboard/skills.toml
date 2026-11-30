@@ -303,7 +303,7 @@ triggers = [
   '\baudit (the )?(ui|ux|frontend|interface|front end)\b',
   '\breview (the )?(ui|ux|interface)\b',
   '\bpanel (is )?(too )?wide\b|\boverflow\b.*\b(frontend|ui|panel|dialog)\b',
-  '\b(symmetry|symmetr)',
+  '\bsymmetr(y|ical)\b',
   '\baccessibility (audit|fix|check|a11y)\b',
   '\bkeyboard (navigat|operab)',
 ]

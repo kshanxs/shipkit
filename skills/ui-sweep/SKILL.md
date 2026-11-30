@@ -8,7 +8,9 @@ description: "Audit and fix UI and UX bugs in web front ends: layout breaks (mis
 Audit the visible interface for layout, responsive, accessibility and interaction bugs, fix the ones
 you find, and file shipkit feedback when a pattern is not yet in this skill.
 
-The project profile from `project.py show` tells you which front-end stack and surfaces apply.
+Run `python3 $SK/switchboard/scripts/project.py show` first (`$SK` is the skills folder this skill is
+installed in): the profile says which front-end stack and surfaces apply. Follow stack-web for the
+project's conventions and checks.
 
 ## 0. What is in scope
 
@@ -25,16 +27,18 @@ Not in scope: backend logic, API contracts, database queries (use bug-sweep or h
 ## 1. Audit checklist
 
 Run every item below against the changed files and the pages they affect. Focus first on the
-viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 px desktop).
+viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 px desktop). When a
+browser is available, look at the real page at those widths instead of reasoning from the code.
 
 ### A. Layout and grouping
 
 - **Sibling confusion:** a status text, badge or label and its action button are separate siblings
   in a flex or grid container but should be grouped. They end up far apart, with the text on one
   side and the button on the other, breaking visual symmetry.
-  - *Fix:* wrap them in `<span className="flex items-center gap-2">` so they move as one unit.
+  - *Fix:* wrap them in one flex container with a gap (`flex items-center gap-2`) so they move as
+    one unit.
 - **Orphaned elements:** a label, chip or icon that is not inside the same flex row as the element
-  it describes. Common in `PageHeader`, `SectionTitle`, `CardTitle` and dialog footers.
+  it describes. Common in page headers, section and card titles, and dialog footers.
 - **Flex overflow:** a long word (URL, error, machine name) without `break-words`, `truncate` or
   `min-w-0` on its container pushes the layout wider than the viewport.
 - **Grid gaps:** a grid item missing `min-w-0` lets long content stretch the column; a cell missing
@@ -46,14 +50,14 @@ viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 p
 
 - **Button bar asymmetry:** N buttons on the left, M on the right, no logical grouping. The row
   looks unbalanced.
-- **Ghost buttons on dark backgrounds:** ghost buttons (`text-fg-2 hover:bg-elevated`) blend into
+- **Ghost buttons on dark backgrounds:** ghost buttons (muted text, no fill until hover) blend into
   dark surfaces. Check contrast on every theme.
 - **Disabled state visibility:** a disabled button should still look clickable but muted, not
   invisible or identical to its enabled state.
 - **Loading state:** an async action must show a spinner; a button that does nothing during the
   wait feels broken.
 - **Touch target size:** every interactive element is at least 40 x 40 px on touch devices
-  (`pointer-coarse:`). Check `h-8` on a phone — it is 32 px, too small.
+  (`pointer-coarse:`). Check `h-8` on a phone: it is 32 px, too small.
 
 ### C. Responsive
 
@@ -89,14 +93,14 @@ viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 p
 ### Group a status label with its button
 
 ```tsx
-{/* Before: broken symmetry — label floats left, button floats right */}
+{/* Before: broken symmetry: label floats left, button floats right */}
 <span className="text-xs text-muted">Synced 2 min ago</span>
-<Button icon={RefreshCw} onClick={sync}>Sync</Button>
+<Button onClick={sync}>Sync</Button>
 
 {/* After: grouped, moves together */}
 <span className="flex flex-wrap items-center gap-2">
   <span className="text-xs text-muted">Synced 2 min ago</span>
-  <Button icon={RefreshCw} onClick={sync}>Sync</Button>
+  <Button onClick={sync}>Sync</Button>
 </span>
 ```
 
@@ -114,19 +118,20 @@ viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 p
 </div>
 ```
 
-### Center a dialog footer
+### Align a dialog footer
 
 ```tsx
-{/* Before */}
-<Dialog footer={
-  <>
-    <Button onClick={cancel}>Cancel</Button>
-    <Button variant="primary" onClick={submit}>Save</Button>
-  </>
-}>
+{/* Before: the footer is not a flex row, so the buttons stack or hug the left edge */}
+<div className="mt-4">
+  <Button onClick={cancel}>Cancel</Button>
+  <Button variant="primary" onClick={submit}>Save</Button>
+</div>
 
-{/* After — footer is a flex row, buttons align right by default */}
-{/* If the dialog has no explicit footer class, add justify-end to the footer flex container */}
+{/* After: one row, actions on the right, wrapping on a narrow screen */}
+<div className="mt-4 flex flex-wrap justify-end gap-2">
+  <Button onClick={cancel}>Cancel</Button>
+  <Button variant="primary" onClick={submit}>Save</Button>
+</div>
 ```
 
 ### Accessible icon button
@@ -136,17 +141,18 @@ viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 p
 <button onClick={toggle}><X /></button>
 
 {/* After */}
-<button onClick={toggle} aria-label="Close">{/* ... */}</button>
+<button onClick={toggle} aria-label="Close"><X aria-hidden="true" /></button>
 ```
 
 ## 3. Checking your fix
 
-1. **TypeScript:** `npx tsc --noEmit` — no new errors.
-2. **Visual:** think through every breakpoint (phone, tablet, desktop). Does the fix hold at
+1. **Checks:** the project's typecheck, lint and tests, as stack-web runs them; no new errors.
+2. **Visual:** open the page at every breakpoint (or, with no browser, think through each one) (phone, tablet, desktop). Does the fix hold at
    375 px? Does it wrap sensibly at 768 px?
 3. **Keyboard:** can every interactive element be reached and activated with Tab + Enter?
-4. **Changelog:** add a line under the `### Fixed` or `### Added` section in `CHANGELOG.md`.
-5. **Docsync:** run `python3 "$SK/docsync/scripts/check_docs.py --changed"` and fix what it reports.
+4. **Changelog:** add a line under `## [Unreleased]` (`### Fixed` or `### Added`) in the package's
+   `CHANGELOG.md`.
+5. **Docsync:** run `python3 "$SK/docsync/scripts/check_docs.py" --changed` and fix what it reports.
 
 ## 4. When you find a new UI/UX pattern
 
@@ -154,18 +160,16 @@ This skill is a living document. When you fix a bug whose root cause is not list
 
 1. Add the pattern to section 2 with a Before / After example.
 2. If the checklist is missing the symptom, add it to section 1.
-3. File shipkit feedback so the skill improves for everyone:
+3. Draft shipkit feedback so the skill improves for everyone, following the shipkit-feedback skill:
 
 ```bash
 F="python3 $SK/shipkit-feedback/scripts/feedback.py"
-$F draft \
-    --skill ui-sweep \
+$F draft --skill ui-sweep \
     --title "<the new pattern>" \
     --happened "<generic description of the symptom>" \
     --lesson "<the rule>" \
-    --change "Add a new entry to skills/ui-sweep/SKILL.md under section 2 (or 1)"
-$F check --file "$(ls -t $HOME/.local/share/shipkit/drafts/*.md | head -1)"
+    --change "Add the pattern to skills/ui-sweep/SKILL.md, section 2 (or the symptom to section 1)"
 ```
 
-The draft must pass the checker before it is filed. Do not put project names, paths or skills from
-other packs in the draft.
+`draft` refuses project names, private paths, secrets and skills from other packs; if it does,
+rewrite the draft in generic terms. Filing follows shipkit-feedback's consent rules.

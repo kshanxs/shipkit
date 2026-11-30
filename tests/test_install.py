@@ -67,7 +67,7 @@ class Install(unittest.TestCase):
         result = install(self.target, "--claude", "--skills", "kit-break")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         names = sorted(p.parent.name for p in (self.target / ".claude/skills").glob("*/SKILL.md"))
-        self.assertEqual(names, ["bug-sweep", "docsync", "harden", "kit-break", "load-sim", "perf-watch", "profile", "ship-check", "switchboard", "triage-report"])
+        self.assertEqual(names, ["bug-sweep", "docsync", "harden", "kit-break", "load-sim", "perf-watch", "profile", "ship-check", "switchboard", "triage-report", "ui-sweep"])
         self.assertTrue((self.target / ".claude/commands/break.md").exists())
 
     def test_link_makes_claude_and_trae_point_at_agents(self) -> None:

@@ -16,7 +16,7 @@ Claude Code · Cursor · Codex · Trae · any stack
 ---
 
 Coding agents are fast, and they forget. They skip the tenant check, ship without a test, leave the
-changelog stale, and repeat last month's mistake. **shipkit** is my answer: 25 skills an agent follows
+changelog stale, and repeat last month's mistake. **shipkit** is my answer: 26 skills an agent follows
 literally, a few dependency-free scripts for the mechanical parts, and a loop that turns every lesson
 from real work back into better skills.
 
@@ -66,6 +66,7 @@ repository and runs what fits right now, and tells you what cannot run yet and w
 | [bug-sweep](skills/bug-sweep/) | `/sweep` | Hunt for leaks, races and permission gaps; verify every finding |
 | [load-sim](skills/load-sim/) | `/load` | Simulate many tenants' real traffic |
 | [perf-watch](skills/perf-watch/) | `/perf` | Latency, slow queries and resources during a run |
+| [ui-sweep](skills/ui-sweep/) | `/ui` | Find and fix layout, responsive, accessibility and interaction bugs |
 | [triage-report](skills/triage-report/) | `/triage` | One severity-ranked report with evidence |
 | [ship-check](skills/ship-check/) | `/ship` | Read-only launch-readiness audit |
 
@@ -89,7 +90,7 @@ One command runs a whole group, in order, skipping what does not fit.
 | Kit | | |
 |---|---|---|
 | [kit-build](skills/kit-build/) | `/build` | Only the stack skills the work touches |
-| [kit-break](skills/kit-break/) | `/break` | Harden, sweep and report; `full` adds load, `launch` adds the audit |
+| [kit-break](skills/kit-break/) | `/break` | Harden, sweep (and the UI when web files changed) and report; `full` adds load, `launch` adds the audit |
 | [kit-flow](skills/kit-flow/) | `/flow` | Close the session: docs, map, questions, handoff |
 | [kit-feature](skills/kit-feature/) | `/feature` | Build, break, then flow |
 | [autopilot](skills/autopilot/) | `/shipkit` | Say "run shipkit"; it picks the rest |
