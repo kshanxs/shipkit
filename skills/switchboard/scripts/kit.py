@@ -265,6 +265,15 @@ def cond_scope_seed(f: Facts) -> tuple[str, str]:
     return SKIP, "no model, schema or migration change"
 
 
+def cond_web_changes(f: Facts) -> tuple[str, str]:
+    if "ui-sweep" in f.routed:
+        return RUN, "the request is about the interface"
+    hits = f.touches("web")
+    if hits:
+        return RUN, f"{_n(hits, 'changed file')} under {hits[0].split('/')[0]}/"
+    return SKIP, "no changed web front-end files"
+
+
 def cond_code_changes(f: Facts) -> tuple[str, str]:
     if any(s in f.routed for s in ("harden", "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api")):
         return RUN, "the request names code to prove"
@@ -338,6 +347,7 @@ CONDITIONS = {
     "scope_wire": lambda f, **_: cond_scope_wire(f),
     "scope_seed": lambda f, **_: cond_scope_seed(f),
     "code_changes": lambda f, **_: cond_code_changes(f),
+    "web_changes": lambda f, **_: cond_web_changes(f),
     "sweep_target": lambda f, tier="quick", **_: cond_sweep_target(f, tier),
     "load_ready": lambda f, **_: cond_load_ready(f),
     "report_due": lambda f, **_: (RUN, ""),  # decided after the other steps
@@ -391,7 +401,7 @@ def plan(name: str, f: Facts, tier: str = "quick", mode: str = "end") -> list[St
         steps.append(Step(name, s["skill"], s["do"], state, reason))
     for step in steps:
         if step.skill == "triage-report" and step.state == RUN:
-            fed = [x.skill for x in steps if x.state == RUN and x.skill in ("bug-sweep", "load-sim", "perf-watch", "harden")]
+            fed = [x.skill for x in steps if x.state == RUN and x.skill in ("harden", "bug-sweep", "ui-sweep", "load-sim", "perf-watch")]
             if fed:
                 step.reason = "one report from " + ", ".join(fed)
             else:

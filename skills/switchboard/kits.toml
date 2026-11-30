@@ -39,6 +39,7 @@ title = "Prove it: test first, break it, report"
 steps = [
   { skill = "harden", do = "test first, then break the changed areas; every flaw a failing test, then the fix", when = "code_changes" },
   { skill = "bug-sweep", do = "review the new commits (full: and sweep one area); verify before reporting", when = "sweep_target" },
+  { skill = "ui-sweep", do = "audit and fix layout, responsive, accessibility and interaction bugs on the changed screens", when = "web_changes" },
   { skill = "load-sim", do = "many tenants' real usage on the local stack; thresholds pass or fail", when = "load_ready", tier = "full", needs = ["multi-tenant"] },
   { skill = "perf-watch", do = "collect latency, slow queries, pool, CPU and memory while load-sim runs", when = "load_ready", tier = "full", needs = ["multi-tenant"] },
   { skill = "ship-check", do = "read-only launch-readiness audit; blockers and the top five", when = "always", tier = "launch" },

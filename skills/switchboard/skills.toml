@@ -290,3 +290,20 @@ triggers = [
 short = ["skillfix"]
 summary = "Turn a lesson from project work into a generic shipkit pull request, or a reviewed issue filed automatically on opt-in"
 triggers = ['\bimprove shipkit\b|\bshipkit feedback\b|\bfield report\b|\bupdate the skill\b|\bnew learnings?\b|\bauto(matic)? (learnings?|reports?)\b']
+
+[ui-sweep]
+short = ["ui"]
+summary = "Audit and fix UI and UX bugs: layout breaks, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
+triggers = [
+  '\bfix (the )?(ui|ux|layout|interface|frontend)\b',
+  '\b(ui|ux) (bug|issue|fix|broken|regression)\b',
+  '\bbutton (is )?(in|out of|misplaced|wrong)\b',
+  '\blayout (is )?(broken|off|wrong|misaligned)\b',
+  '\bsomething looks (off|wrong|broken)\b',
+  '\baudit (the )?(ui|ux|frontend|interface|front end)\b',
+  '\breview (the )?(ui|ux|interface)\b',
+  '\bpanel (is )?(too )?wide\b|\boverflow\b.*\b(frontend|ui|panel|dialog)\b',
+  '\bsymmetr(y|ical)\b',
+  '\baccessibility (audit|fix|check|a11y)\b',
+  '\bkeyboard (navigat|operab)',
+]
