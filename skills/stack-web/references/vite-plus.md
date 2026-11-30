@@ -24,5 +24,13 @@ Rules:
 - Tests: `import { describe, it, expect } from 'vite-plus/test'`. Environment per file as in Vitest
   (`// @vitest-environment node`).
 - A new app: `vp create` (pick the template), then add the app's own `CHANGELOG.md`.
+  - `--directory` works only for builtin and bundled `@org` templates. For a create-vite template,
+    pass the folder to the template after `--`:
+    `vp create vite --no-interactive -- app --template vanilla-ts` (add `--package-manager <pm>`
+    before `--` to pick one).
+  - Check the template's `tsconfig.json` before writing code: create-vite's `vanilla-ts` turns on
+    `erasableSyntaxOnly` (so TypeScript parameter properties such as `constructor(public x: number)`
+    are a type error; declare the field and assign it) and does not set `strict`. Add `strict` and
+    `noUncheckedIndexedAccess` by hand.
 - If `vp` is not on the PATH, it may be installed per user (check the project's README); do not
   fall back to plain `vite` commands without saying so, since the configs differ.
