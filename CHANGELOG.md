@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- stack-web: a new Vite+ app from a create-vite template passes its folder after `--` (`--directory` is only for builtin templates), and the `vanilla-ts` tsconfig needs `strict` and `noUncheckedIndexedAccess` added and has `erasableSyntaxOnly` on (2026-11-30)
 - stack-web: `light-dark()` theme tokens and nested `color-scheme`; Lightning CSS lowering `light-dark()` below Chrome 123, Firefox 120 and Safari 17.5 resolves it on `:root` in the production build, so set `build.cssTarget` and check the built CSS; SVG colour attributes do not take `var()`, so set theme colours through `style` (2026-11-30)
 - stack-web: contrast checks resolve each colour to sRGB through a 1x1 canvas, because computed colours can stay `oklch()`, `color()` or `color-mix()` and a regex for `rgb()` misreads them; dark-theme glow and neon accents get their own light-theme treatment and are checked in every light palette (2026-11-30)
 - ui-sweep skill (`/ui`): audit and fix UI and UX bugs in web front ends (layout and grouping, buttons and controls, responsive, accessibility, state and feedback), with fixes to copy and a way to file new patterns as shipkit feedback; the break kit runs it after bug-sweep when web front-end files changed (2026-11-30)
