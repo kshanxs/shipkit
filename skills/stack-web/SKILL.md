@@ -141,6 +141,9 @@ fix a flex child.
 - SVG presentation attributes (`fill="..."`, `stroke`, `stop-color`) do not accept `var()` or
   `color-mix()`. Set theme colours on SVG through `style` (`el.style.fill = "var(--accent)"`), and
   resolve tokens to numbers (a hidden probe element's computed `color`, drawn on a 1x1 canvas) for
+  Canvas drawing and colour maths. An element not yet in the document has no computed style (the
+  colour reads as empty, then black): components built before they are attached must read through
+  the document root until then and must not cache that result.
   Canvas drawing and colour maths.
 - A contrast check that reads `getComputedStyle(el).color` with a regex for `rgb()` misreads modern
   colours: computed values may stay `oklch(...)`, `color(srgb ...)` or `color-mix(...)`, and the
