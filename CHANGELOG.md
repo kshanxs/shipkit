@@ -57,6 +57,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- harden: the tooling attacks try version skew, a copy one version behind on another machine and one remote target that fails, so `/break` tests what stack-cli now requires (field report #63, 2026-11-30)
 - stack-web: check phone widths with device emulation (viewport, `isMobile`, `hasTouch`), never a shrunk desktop window, and confirm with `scrollWidth` and control bounding boxes at full and short phone heights (field report #65, 2026-11-30)
 - stack-cli: a tool that drives another machine's copy passes new options in a form an older version ignores (an environment variable) or checks its version first, and a fan-out exits non-zero naming the failed targets; a test case for a remote one version behind (field report #63, 2026-11-30)
 - stack-web, stack-backend (Node), stack-cli and ship-check: a self-hosted server that serves its own front end and JSON compresses its responses itself (brotli, gzip fallback, `q=0`, `Vary`; assets once and cached by mtime, API bodies at a fast level), since tunnels and serve commands pass bodies through; a curl size check and a throttled-browser measurement; a ship-check item for self-hosted projects (field report #61, 2026-11-28)

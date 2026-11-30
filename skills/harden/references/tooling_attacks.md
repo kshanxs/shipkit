@@ -18,5 +18,6 @@ the system replaced by a stub. Never run these against a real machine's configur
 | Platform | An unsupported OS or package manager, an old runtime | A clear message and a non-zero exit |
 | Privilege | Run as root and as a user | User files stay owned by the user; nothing world-writable |
 | Secrets | Look in arguments, logs, output and files written | No secret appears; secret files are mode 600 |
+| Version skew | A copy one version behind on another machine (a stub that rejects unknown flags), and one remote target that fails | The new option reaches it in a form it ignores, or is skipped with a message; the fan-out exits non-zero and names the failed target |
 | Dependencies | The network is down, a command fails, a download is corrupt | Fails closed; nothing partial is installed |
 | Output | `--json` on success, error and skipped paths | stdout is valid JSON, and the exit code is honest |
