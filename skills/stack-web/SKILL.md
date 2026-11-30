@@ -112,6 +112,15 @@ fix a flex child.
 - Check keyboard focus, a phone-width viewport and dark mode for every changed screen. At 360 and
   390 px wide, no page is wider than the screen, and every page and tab is reachable without a
   hamburger menu (a bottom tab bar with a "More" sheet works well).
+- Check phone widths with device emulation, never by shrinking a desktop window. Desktop Chrome
+  will not go below a minimum width (about 500 px), so a 390 px headless window screenshot shows a
+  page laid out wider and then cropped, which looks like overflow that is not there and hides real
+  problems; it also skips touch, `hover: none`, `pointer: coarse` and the pixel ratio. Use
+  Playwright's `newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  deviceScaleFactor: 2 })` or the Chrome DevTools Protocol `Emulation.setDeviceMetricsOverride`
+  with `mobile: true`. Assert on numbers as well as the picture: `scrollWidth === innerWidth`, and
+  the bounding boxes of controls that must stay on screen (a primary button above a fixed bottom
+  bar), at full height and at short heights such as 390x664 (browser toolbars showing) and 360x640.
 - A global reduced-motion rule (`* { animation-duration: 0.01ms !important }`) fits one-shot
   transitions but makes an `infinite` animation (a pulse, a spinner, a flowing SVG dash) run
   thousands of cycles a second, which flickers. Give looping animations a class and set
