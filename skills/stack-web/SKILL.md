@@ -144,7 +144,6 @@ fix a flex child.
   Canvas drawing and colour maths. An element not yet in the document has no computed style (the
   colour reads as empty, then black): components built before they are attached must read through
   the document root until then and must not cache that result.
-  Canvas drawing and colour maths.
 - A contrast check that reads `getComputedStyle(el).color` with a regex for `rgb()` misreads modern
   colours: computed values may stay `oklch(...)`, `color(srgb ...)` or `color-mix(...)`, and the
   numbers it pulls out are not red, green and blue, so it reports passes and failures at random.
