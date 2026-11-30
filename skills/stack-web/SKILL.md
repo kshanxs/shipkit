@@ -131,6 +131,18 @@ fix a flex child.
   on the default. Measure text against the background it actually sits on: status text on its own
   tinted chip (red on red at 15%) often passes on the page and fails on the chip, and palettes
   derived from another source need their text roles lifted until every one passes.
+- A contrast check that reads `getComputedStyle(el).color` with a regex for `rgb()` misreads modern
+  colours: computed values may stay `oklch(...)`, `color(srgb ...)` or `color-mix(...)`, and the
+  numbers it pulls out are not red, green and blue, so it reports passes and failures at random.
+  Resolve each colour to sRGB in the page first: paint it into a 1x1 canvas
+  (`ctx.fillStyle = value; ctx.fillRect(0, 0, 1, 1); ctx.getImageData(0, 0, 1, 1).data`) and use
+  those values. The same trick turns a theme colour into a hex string for
+  `<meta name="theme-color">`, which some browsers do not accept as `oklch()`.
+- Effects tuned for a dark theme often break in a light one: a blurred glow or bloom (an SVG
+  `feGaussianBlur`, a large coloured `box-shadow`) turns into a smeared haze on a pale surface, and
+  very bright accent colours (neon green or red) drop below 3:1 against it. Give the light theme its
+  own treatment, such as solid fills, a faint halo and deeper mid-tone accents, and check every
+  light palette in a real browser rather than assuming the dark styles carry over.
 - Avoid a vertical scroll box inside a scrolling page on touch screens: a swipe on it can trap the
   page. Cap the rows with "Show more", or release the box under `@media (pointer: coarse)`
   (`max-height: none; overflow-y: visible; overscroll-behavior: auto`). Use `overscroll-contain`
