@@ -16,7 +16,8 @@ Find the entry points first: `bin/`, `scripts/`, `[project.scripts]`, the `bin` 
 | Show before changing | Anything that changes a machine offers `--dry-run`, which changes nothing |
 | Never destroy by default | Back up what you replace. Deleting data needs an explicit flag; refuse an empty or root path |
 | Data on stdout | Results go to stdout, messages to stderr. With `--json`, stdout is one valid JSON document and nothing else |
-| Honest exit codes | `0` worked, non-zero failed, `2` wrong usage. A partial failure is a failure. A pipeline fails when any part fails |
+| Honest exit codes | `0` worked, non-zero failed, `2` wrong usage. A partial failure is a failure. A pipeline fails when any part fails. A command that fans out to other machines exits non-zero and names the failed targets when any remote run fails, even if a single local run deliberately exits `0` on problems |
+| Survive an older copy | When one copy of a tool drives another (over ssh, a queue or a hook), the other may be a version behind and reject a new flag before it can update itself. Pass new options in a form the old version ignores, such as an environment variable (kept across a self-update that re-execs), or check the remote's version first |
 | No one's machine in the code | No hardcoded user, home, hostname, IP, repository owner or token. Detect it, or read a flag, environment variable or config |
 | Detect the platform | Read `/etc/os-release` and `uname`; check `command -v`. Stop with a clear message on what is not supported |
 | Least privilege | Run as the user. Ask for root only for the step that needs it, and write user files as that user |
@@ -116,6 +117,7 @@ arrived, and that a flag the wrapper cannot pass on makes it refuse.
 | Failure halfway | Non-zero exit, nothing half-written, and a re-run recovers |
 | `--json` | `json.loads(stdout)` succeeds on every path, including errors and skipped items |
 | Minimal `PATH` (`env -i HOME=$HOME PATH=/usr/bin:/bin`) | Same results as from a login shell: the way a service, cron or ssh runs it |
+| Remote copy one version behind (a stub that rejects unknown flags, or one target that fails) | The new option still reaches it or is skipped with a message, and the fan-out exits non-zero naming the failed target |
 
 Checks, when the tools are present (say which were not):
 
