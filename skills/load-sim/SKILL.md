@@ -87,6 +87,23 @@ Lessons that make a run measure the API instead of the harness:
 - **Production logging.** Pretty development tracebacks under errors can eat a worker's CPU and turn
   a few errors into a stall.
 - **Stop the server by its port, not its name** (`ss -ltnp | grep :<port>`).
+- **One driver process is one core.** An asyncio driver saturates around a few dozen requests a
+  second; past that, its own event-loop lag shows up as server latency and the client queue grows
+  while the API's workers sit half idle. Watch the driver's CPU: near 100% means the run measures
+  the harness. Run several driver processes, each with its share of `--rps` and its own `--seed`,
+  and merge their `requests.csv`.
+- **Measure the API and the pooler apart.** A local connection pooler in a container can top out
+  at one core well before the API does. Run the baseline once straight to the database and once
+  through the pooler; the difference is the pooler's, and production's pooler is a different one.
+- **Postgres in Docker gets 64 MB of `/dev/shm`.** With a database of several gigabytes, parallel
+  queries fail with `could not resize shared memory segment ... No space left on device` (a 500 on
+  a few heavy reads only). Give the container `shm_size: 1g`, or turn parallel query off for the
+  scratch database (`ALTER DATABASE <db> SET max_parallel_workers_per_gather = 0`).
+- **A database setting reaches new sessions only.** `ALTER DATABASE ... SET` does nothing to the
+  connections a pooler or the app already holds; end the scratch database's backends
+  (`pg_terminate_backend`) or restart the app before the next run.
+- **Read CPU from `top`, not `ps`.** `ps -o %cpu` is the average since the process started; take
+  live per-process CPU from `top -b -d 10` or `pidstat`.
 
 Output: `sim-out/<time>-<profile>/requests.csv` (time, request, status, ms, queued ms, tenant, code)
 and `summary.md` (per request kind, slowest p95 first, with the thresholds PASS or FAIL).

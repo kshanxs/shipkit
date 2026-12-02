@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- load-sim: five more ways a run measures the harness instead of the API: one driver process saturates a core (run several and merge), a local pooler can be the ceiling (measure straight to the database too), Docker's 64 MB `/dev/shm` breaks parallel queries on a large database, `ALTER DATABASE ... SET` reaches new sessions only, and `ps %cpu` is a lifetime average (2026-12-02)
 - stack-web: a new Vite+ app from a create-vite template passes its folder after `--` (`--directory` is only for builtin templates), and the `vanilla-ts` tsconfig needs `strict` and `noUncheckedIndexedAccess` added and has `erasableSyntaxOnly` on (2026-11-30)
 - stack-web: `light-dark()` theme tokens and nested `color-scheme`; Lightning CSS lowering `light-dark()` below Chrome 123, Firefox 120 and Safari 17.5 resolves it on `:root` in the production build, so set `build.cssTarget` and check the built CSS; SVG colour attributes do not take `var()`, so set theme colours through `style` (2026-11-30)
 - stack-web: contrast checks resolve each colour to sRGB through a 1x1 canvas, because computed colours can stay `oklch()`, `color()` or `color-mix()` and a regex for `rgb()` misreads them; dark-theme glow and neon accents get their own light-theme treatment and are checked in every light palette (2026-11-30)
