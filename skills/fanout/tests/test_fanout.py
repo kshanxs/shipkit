@@ -176,6 +176,33 @@ class ParallelRun(RepoCase):
         self.assertIn("apps/api/app/main.py (append", out)
         self.assertIn("040_library", out)
 
+    def test_a_re_chained_migration_lands_past_a_commit_hook_that_refuses_it(self) -> None:
+        # A project's hook judges a commit alone (a docs check asking for a changelog line); the
+        # re-chain is the orchestrator's own one-line commit and the landing's checks judge the branch.
+        self.plan(
+            [
+                self.task("library", ["apps/api/app/library/"], ids={"migrations": ["040_library"]}),
+                self.task("transport", ["apps/api/app/transport/"], ids={"migrations": ["041_transport"]}),
+            ]
+        )
+        trees = {t: self.start(t) for t in ("library", "transport")}
+        for task_id, rev in (("library", "040_library"), ("transport", "041_transport")):
+            root = trees[task_id]
+            self.write(f"apps/api/app/{task_id}/__init__.py", "", root)
+            self.write(f"apps/api/migrations/versions/{rev}.py", migration(rev, "039_index_tuning"), root)
+            self.commit(root, f"feat(api): {task_id}")
+        hook = self.root / ".git" / "hooks" / "pre-commit"
+        hook.write_text("#!/bin/sh\necho 'refused by the docs check' >&2\nexit 1\n")
+        hook.chmod(0o755)
+
+        code, out = self.cli("land", "demo", "library")
+        self.assertEqual(code, 0, out)
+        code, out = self.cli("land", "demo", "transport")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Re-chained", out)
+        chained = sh("git", "show", "fanout/demo/integration:apps/api/migrations/versions/041_transport.py", cwd=self.root)
+        self.assertIn("040_library", chained)
+
     def test_two_tasks_land_with_changelogs_merged_and_migrations_chained(self) -> None:
         self.plan(
             [
