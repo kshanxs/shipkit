@@ -251,7 +251,9 @@ class Wiring(unittest.TestCase):
         feature = kit.members("kit-feature")
         for name in ("kit-build", "kit-break", "kit-flow", "stack-backend", "harden", "docsync"):
             self.assertIn(name, feature)
-        self.assertEqual(set(kit.members("autopilot")) | {"autopilot", "switchboard", "shipkit-feedback"}, set(route.load()))
+        # every skill is a kit step, except the router, the autopilot and the ones picked only when asked
+        on_request = {"autopilot", "switchboard", "shipkit-feedback", "agent-sandbox", "moonshot"}
+        self.assertEqual(set(kit.members("autopilot")) | on_request, set(route.load()))
         self.assertEqual(kit.members("docsync"), [])
 
     def test_every_step_names_a_skill_and_a_known_condition(self):
@@ -324,6 +326,25 @@ class AppWithScripts(Repo):
         self.write("shipkit.toml", CONFIG.replace('surfaces = ["api", "web"]', 'surfaces = ["api", "web", "shell"]'))
         self.commit("scripts/deploy.sh")
         self.assertEqual(self.states("build")["stack-cli"], "run")
+
+
+class Containers(Repo):
+    def test_a_dockerfile_change_gets_the_container_step(self):
+        self.commit("apps/api/Dockerfile")
+        build = self.states("build")
+        self.assertEqual(build["stack-container"], "run")
+        self.assertEqual(build["stack-backend"], "run")  # the Dockerfile lives under the API folder
+
+    def test_a_compose_file_at_the_root_gets_it(self):
+        self.commit("compose.yaml")
+        self.assertEqual(self.states("build")["stack-container"], "run")
+
+    def test_an_app_change_does_not(self):
+        self.commit("apps/api/app/main.py")
+        self.assertEqual(self.states("build")["stack-container"], "skip")
+
+    def test_asking_about_the_image_does(self):
+        self.assertEqual(self.states("build", "shrink the docker image")["stack-container"], "run")
 
 
 class Installed(Repo):

@@ -86,7 +86,8 @@ Commit what the tasks build on (a worktree starts from a commit). Then, for each
 1. `$F brief <run> <task>`; give it to the agent, whole, as its prompt.
 2. Start the agent in a worktree of its own: the harness's worktree isolation (the brief's first
    step, `join`, takes the task's branch and sets it up), or `$F start <run> <task>` and start the
-   agent in that folder.
+   agent in that folder. To run agents with prompts off, start each in its own sandbox from that
+   folder (agent-sandbox).
 3. Run the wave in the background, at most `max_parallel` at once.
 
 `join`/`start` gives each worktree its ignored `.env` files (copied, never linked), its own ports

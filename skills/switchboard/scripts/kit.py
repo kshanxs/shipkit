@@ -245,6 +245,20 @@ def cond_scope_cli(f: Facts) -> tuple[str, str]:
     return RUN, "this project is tooling and nothing narrows the work yet"
 
 
+CONTAINER_FILES = ("*Dockerfile*", "*.dockerfile", "*Containerfile", "*.dockerignore", "*compose.y*ml", "*compose.*.y*ml", "*docker-compose*.y*ml")
+
+
+def cond_scope_container(f: Facts) -> tuple[str, str]:
+    if "stack-container" in f.routed:
+        return RUN, "the request is about it"
+    hits = [p for p in f.code_changed if any(fnmatch.fnmatch(p, g) for g in CONTAINER_FILES)]
+    if hits:
+        return RUN, f"{_n(hits, 'changed container file')}, starting with {hits[0]}"
+    if "container" not in (f.profile.traits if f.profile else set()):
+        return SKIP, "no Dockerfile or compose file"
+    return SKIP, "the work does not touch a Dockerfile or compose file"
+
+
 def cond_scope_wire(f: Facts) -> tuple[str, str]:
     api = scope(f, "api", "stack-backend")[0] == RUN
     screen = scope(f, "web", "stack-web")[0] == RUN or scope(f, "native", "stack-native")[0] == RUN
@@ -344,6 +358,7 @@ CONDITIONS = {
     "scope_web": lambda f, **_: scope(f, "web", "stack-web"),
     "scope_native": lambda f, **_: scope(f, "native", "stack-native"),
     "scope_cli": lambda f, **_: cond_scope_cli(f),
+    "scope_container": lambda f, **_: cond_scope_container(f),
     "scope_wire": lambda f, **_: cond_scope_wire(f),
     "scope_seed": lambda f, **_: cond_scope_seed(f),
     "code_changes": lambda f, **_: cond_code_changes(f),

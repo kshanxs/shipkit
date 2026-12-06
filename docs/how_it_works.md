@@ -27,6 +27,7 @@ flowchart LR
         web["stack-web"]
         rn["stack-native"]
         cli["stack-cli"]
+        ctr["stack-container"]
         wire["wire-api"]
         seed["seedbed"]
         fan["fanout"]
@@ -63,7 +64,7 @@ flowchart TB
         start(["a feature"]) --> handoffr["handoff<br/>read where we left off"]
         handoffr --> loops1["open-loops<br/>which questions it touches"]
         loops1 --> buildc{"one agent<br/>or several?"}
-        buildc -- one --> stack["stack-backend<br/>stack-web, stack-native<br/>stack-cli"]
+        buildc -- one --> stack["stack-backend<br/>stack-web, stack-native<br/>stack-cli, stack-container"]
         buildc -- several --> fanout["fanout<br/>worktrees, owned paths"]
         fanout --> stack
     end
@@ -86,6 +87,7 @@ flowchart LR
     web["stack-web"] --> docs
     rn["stack-native"] --> docs
     cli["stack-cli"] --> docs
+    ctr["stack-container"] --> docs
     wire["wire-api"] -- "tracker status" --> docs
     harden["harden"] -- "attack log" --> docs
     harden -- "test matrix" --> sweep["bug-sweep"]

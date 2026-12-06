@@ -179,6 +179,19 @@ hints = ["*.sh", "scripts/**", ".github/workflows/*.yml"]
 requires = ["shell"]
 
 [[checklist]]
+group = "Container images"
+items = [
+  "Runs as a non-root user",
+  "Exec-form CMD or ENTRYPOINT; stops in about a second",
+  "No secrets in layers, ARG or ENV (BuildKit secret mounts)",
+  "A .dockerignore that keeps .git and .env out",
+  "Base images pinned by digest, moved by Dependabot or Renovate, rebuilt on a schedule",
+  "Every image scanned (Docker Scout or Trivy)",
+]
+hints = ["Dockerfile", "**/Dockerfile", "**/*.Dockerfile", ".dockerignore", ".github/dependabot.yml", "renovate.json", ".github/workflows/*.yml"]
+requires = ["container"]
+
+[[checklist]]
 group = "Supply chain"
 items = ["Dependency updates", "Vulnerability scanning", "Secret scanning"]
 hints = [".github/dependabot.yml", "renovate.json", ".github/workflows/*.yml", ".gitleaks.toml"]
