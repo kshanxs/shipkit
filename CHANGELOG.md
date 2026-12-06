@@ -62,6 +62,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- fanout: `land` commits a re-chained migration and the regenerated sections with `--no-verify`, so a project's commit hook that judges a commit alone (a docs check asking a one-line `down_revision` change for a changelog line) no longer stops the landing; the landing's own checks still judge the whole branch (2026-12-03)
 - harden: the tooling attacks try version skew, a copy one version behind on another machine and one remote target that fails, so `/break` tests what stack-cli now requires (field report #63, 2026-11-30)
 - stack-web: check phone widths with device emulation (viewport, `isMobile`, `hasTouch`), never a shrunk desktop window, and confirm with `scrollWidth` and control bounding boxes at full and short phone heights (field report #65, 2026-11-30)
 - stack-cli: a tool that drives another machine's copy passes new options in a form an older version ignores (an environment variable) or checks its version first, and a fan-out exits non-zero naming the failed targets; a test case for a remote one version behind (field report #63, 2026-11-30)
