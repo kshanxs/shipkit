@@ -66,6 +66,18 @@ triggers = [
 paths = ["bin/**", "scripts/**", "*.sh", "**/*.sh", "*.tf", "**/*.tf"]
 with = ["docsync"]
 
+[stack-container]
+short = ["docker", "container"]
+summary = "Container images and compose files: .dockerignore, layer order, multi-stage, secret mounts, non-root, exec-form CMD, digest pins, scans"
+triggers = [
+  '\bdocker ?files?\b|\bcontainerfiles?\b|\bdockerignore\b',
+  '\bdocker (image|build)s?\b|\bcontainer images?\b|\bimage size\b|\bmulti-?stage\b|\bdistroless\b',
+  '\bdocker-compose\b|\bcompose (file|ya?ml)\b',
+  '\btrivy\b|\bdocker scout\b|\bhadolint\b',
+]
+paths = ["*Dockerfile*", "*.dockerfile", "*Containerfile", "*.dockerignore", "*compose.y*ml", "*compose.*.y*ml", "*docker-compose*.y*ml"]
+with = ["docsync"]
+
 [wire-api]
 short = ["wire"]
 summary = "Wiring a screen to an API endpoint: read the contract, tenant headers, typed client, query keys, mocks, tracker status"
@@ -237,6 +249,28 @@ triggers = [
   '\bproject profile\b|\bwhat kind of project\b',
 ]
 paths = ["shipkit.toml"]
+
+# ── Agents ────────────────────────────────────────────────────────────────────
+# How agents run: where (a sandbox) and how far (a moonshot). Not kit steps; picked when asked.
+
+[agent-sandbox]
+short = ["sbx", "isolate"]
+summary = "Run coding agents in Docker Sandboxes (sbx microVMs): lifecycle, filesystem and clone mode, credential proxy, network policy, MCP"
+triggers = [
+  '\bsbx\b|\bdocker sandbox(es)?\b|\bmicro-?vms?\b',
+  '\b(sandbox|isolate) (the |an? |my |each )?(coding )?(agents?|claude|codex|cursor|gemini)\b|\bagents? in (a|its own) sandbox\b',
+  '\byolo mode\b|\bskip[- ]permissions\b|\bdangerously-skip-permissions\b',
+]
+
+[moonshot]
+short = ["moonshot", "distill"]
+summary = "Ambitious agent runs toward a hard numeric target: benchmark the real symptom first, numeric exits, model handoffs, distill the spike into small PRs"
+triggers = [
+  '\bmoonshot\b|\bdistill (this|the|that|my) (pr|pull request|branch|spike)\b',
+  '\b\d+x (faster|speed-?up|smaller)\b|\bhalve the (size|binary|bundle|payload)\b',
+  '\bpurge (the )?(flaky |slow )?tests\b',
+  '\b(says|said|claims?|calls?) (it|the target) (is )?impossible\b',
+]
 
 # ── Kits ──────────────────────────────────────────────────────────────────────
 # A kit runs a group's skills in order, skipping what does not apply now (kits.toml, scripts/kit.py).

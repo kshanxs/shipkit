@@ -17,6 +17,7 @@ EXPECTED = {
     "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api", "seedbed", "fanout", "harden", "bug-sweep",
     "load-sim", "perf-watch", "triage-report", "ship-check", "docsync", "feature-map", "open-loops", "handoff", "switchboard",
     "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "ui-sweep",
+    "stack-container", "agent-sandbox", "moonshot",
 }  # fmt: skip
 
 

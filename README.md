@@ -54,6 +54,7 @@ repository and runs what fits right now, and tells you what cannot run yet and w
 | [stack-web](skills/stack-web/) | `/web` | Vite and Vite+ front ends: routing, server state, forms, accessibility |
 | [stack-native](skills/stack-native/) | `/native` | React Native and Expo, with an offline-first database and sync |
 | [stack-cli](skills/stack-cli/) | `/cli` | CLIs, scripts and infrastructure: safe re-runs, dry runs, unattended runs |
+| [stack-container](skills/stack-container/) | `/docker` | Dockerfiles and compose: small images, fast rebuilds, no baked secrets, non-root, clean stop |
 | [wire-api](skills/wire-api/) | `/wire` | Wire a screen to an endpoint without drift |
 | [seedbed](skills/seedbed/) | `/seed` | Idempotent seed data for every feature |
 | [fanout](skills/fanout/) | `/fanout` | Several agents in parallel worktrees, landed one at a time |
@@ -69,6 +70,13 @@ repository and runs what fits right now, and tells you what cannot run yet and w
 | [ui-sweep](skills/ui-sweep/) | `/ui` | Find and fix layout, responsive, accessibility and interaction bugs |
 | [triage-report](skills/triage-report/) | `/triage` | One severity-ranked report with evidence |
 | [ship-check](skills/ship-check/) | `/ship` | Read-only launch-readiness audit |
+
+### Agents
+
+| Skill | | |
+|---|---|---|
+| [agent-sandbox](skills/agent-sandbox/) | `/sbx` | Run agents in Docker Sandboxes (microVMs) with locked-down files, keys and network |
+| [moonshot](skills/moonshot/) | `/moonshot` | Ambitious runs to a numeric target, then distilled into small PRs |
 
 ### Docs & Flow
 

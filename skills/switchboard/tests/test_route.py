@@ -27,6 +27,7 @@ EXPECTED = {
     "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api", "seedbed", "fanout", "harden", "bug-sweep",
     "load-sim", "perf-watch", "triage-report", "ship-check", "docsync", "feature-map", "open-loops", "handoff", "switchboard",
     "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "ui-sweep",
+    "stack-container", "agent-sandbox", "moonshot",
 }  # fmt: skip
 
 
@@ -55,6 +56,18 @@ class Picking(unittest.TestCase):
         self.assertIn("stack-native", names("the Expo app crashes on Android"))
         self.assertIn("stack-web", names("the vite+ build fails"))
         self.assertIn("ship-check", names("are we ready to launch?"))
+        self.assertIn("stack-container", names("the docker image is 2 GB, use a multi-stage build"))
+        self.assertIn("stack-container", names("edit apps/api/Dockerfile"))
+        self.assertIn("agent-sandbox", names("run codex in sbx with a locked-down network"))
+        self.assertIn("agent-sandbox", names("sandbox the agent so it can run in yolo mode"))
+        self.assertIn("moonshot", names("make the parser 10x faster"))
+        self.assertIn("moonshot", names("distill this PR into small ones"))
+
+    def test_everyday_words_do_not_pick_the_agent_skills(self):
+        for text in ("center the container div", "the sidebar component is broken", "run the tests"):
+            picked = names(text)
+            for skill in ("stack-container", "agent-sandbox", "moonshot"):
+                self.assertNotIn(skill, picked, text)
 
     def test_a_path_picks_the_skill_that_owns_it(self):
         self.assertIn("stack-backend", names("change apps/api/app/billing/refunds.py"))

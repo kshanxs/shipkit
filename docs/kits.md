@@ -11,7 +11,7 @@ Each step ends as one of three states:
 
 | Kit | Command | What it runs |
 |---|---|---|
-| kit-build | `/build` | handoff and open-loops, fanout when the work is parallel, then only the stack skills the work touches, wire-api when an API and a screen both change, seedbed when the data model changes; each stack's tests gate the next step |
+| kit-build | `/build` | handoff and open-loops, fanout when the work is parallel, then only the stack skills the work touches (stack-container when a Dockerfile or compose file changes), wire-api when an API and a screen both change, seedbed when the data model changes; each stack's tests gate the next step |
 | kit-break | `/break` | **quick** (default): harden the changed areas, bug-sweep the new commits, ui-sweep the changed screens when web files changed, one triage report. **full**: adds load-sim with perf-watch on the local stack. **launch**: adds ship-check |
 | kit-flow | `/flow` | End of a session: docsync, feature-map, open-loops, a handoff log row. `/flow start` reads the handoff and the open questions |
 | kit-feature | `/feature` | Build, then break (quick), then flow: a feature from request to recorded |
