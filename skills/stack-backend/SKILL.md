@@ -116,6 +116,21 @@ inserts it idempotently (`INSERT ... ON CONFLICT DO NOTHING`).
   data: `VACUUM INTO` a backup, then migrate. See `references/node.md` for the Node details,
   including why a synchronous subprocess or file read must never run on a request path.
 
+## Query plans (Postgres)
+
+- A driver with a statement cache gets a generic plan from the sixth run of a statement on a
+  connection (perf-watch has how to see it). For a statement measured to suffer from it (a
+  tenant-wide aggregate, a value-dependent date window), plan it for its values with
+  `SET LOCAL plan_cache_mode = force_custom_plan` at the start of that work: it is scoped to the
+  transaction, so it works behind a transaction pooler, and costs about a millisecond of planning
+  per statement. Hold it with a test that checks the setting is sent before the first such query.
+  It is not a blanket fix: apply it, or a rewrite such as a `MATERIALIZED` CTE, only where a
+  measurement on the target host shows the win in both plan modes.
+- A plan test on a test database that inserts rows in an uncommitted fixture transaction runs
+  against a table with no statistics, so indexes led by the same column tie and the planner's
+  choice flips between runs. Give the query a property only the intended index provides (an
+  `ORDER BY` matching its key) rather than loosening the assertion.
+
 ## Cache
 
 The database is the source of truth. Two kinds of helper: ones that raise on a cache error (for
