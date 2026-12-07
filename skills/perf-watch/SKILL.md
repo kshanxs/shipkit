@@ -67,6 +67,21 @@ under `sim-out/monitor/`.
   request with an ORM event hook (SQLAlchemy `before_cursor_execute`, Prisma's query event). Flag a
   route over 15 queries a request, or one whose count grows with the page size. Confirm with
   `EXPLAIN (ANALYZE, BUFFERS)`.
+- **Generic plans:** drivers that prepare statements (asyncpg, node-postgres named statements,
+  JDBC) let Postgres keep one generic plan after five executions on a connection. A statement whose
+  good plan depends on its values (a tenant's size, a date window, a materialized CTE) can then
+  switch to a plan built on default row guesses, such as a nested loop over two large sets: fast in
+  a short benchmark, 1 to 3 s from about the sixth call in production. A benchmark that opens a
+  fresh connection per call never sees it. Before you trust a plan, run the statement at least six
+  times on one connection, or `SET plan_cache_mode = force_generic_plan` and `PREPARE` /
+  `EXPLAIN (ANALYZE, BUFFERS) EXECUTE` it.
+- **Changing a statement for speed:** `EXPLAIN ANALYZE` the old and new statement under
+  `plan_cache_mode = auto` and under `force_generic_plan`, and keep only changes that win in both.
+  A rewrite that wins on a large input often loses on a small one (a `MATERIALIZED` CTE that turns
+  a per-row semi-join probe into a hash lookup can lose several times over on a few hundred rows,
+  and blow up inside `IN (subquery)` under the generic plan). Plans and timings from a box with a
+  much smaller cache or a different CPU count do not carry over: re-measure each changed statement
+  on the host that will run it, with production-like data, before shipping.
 - **ORM smells:** lazy loads in loops (no `selectinload`/`include`), a `get` per row in a loop, list
   endpoints without a limit, counting with `len(all())`, unbatched write loops, filters on unindexed
   columns (the tenant column plus a date).
