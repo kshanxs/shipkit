@@ -104,6 +104,27 @@ fix a flex child.
 - Mocks and seeds hold one long, unbroken, realistic value for each field that shows outside text
   (seedbed); tidy short mock strings hide this bug.
 
+## Third-party renderers
+
+Tailwind's preflight resets `list-style` on `ul` and `ol`, so a component that relies on browser
+defaults (a markdown renderer, rich text, a docs viewer) shows lists with no bullets or numbers.
+Restore them on the renderer's wrapper (`[&_ul]:list-disc [&_ol]:list-decimal`, with padding), and
+assert the computed `listStyleType` of a rendered list item in the browser check.
+
+## Dependencies
+
+- `--legacy-peer-deps` (or `legacy-peer-deps=true` in `.npmrc`), used to keep one large unwanted peer
+  out, drops every package's peers: a peer another library imports (such as `react-is` for a
+  charting library) vanishes while typecheck, lint, unit tests and the dev server still pass, and
+  only the production build fails to resolve it. After any install with it, run the production
+  build, and list the peers other packages need as direct dependencies.
+- `npm ci --dry-run` still deletes `node_modules`: it is not a safe lockfile check in a working tree
+  in use. Check with `npm ls`, or run it in a throwaway copy.
+- A library built for React Native whose web build imports only a few things from `react-native`
+  (`Platform.OS`, `processColor`) can run without react-native-web: point `resolve.alias` for
+  `react-native` at a small shim that exports just those. A missing export then fails the build
+  instead of failing silently at run time.
+
 ## Accessibility
 
 - Set `type` on every button in a form. Keep native attributes, refs, labels (`htmlFor`/`id`) and
