@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- stack-web: `--legacy-peer-deps` drops peers other packages import, so run the production build after it and list those peers directly; `npm ci --dry-run` deletes `node_modules`; a small `resolve.alias` shim for a React Native library's few web imports; Tailwind's preflight removes list markers from third-party renderers, so restore them on the wrapper and test the computed `listStyleType` (2026-12-07)
 - stack-cli: a new engine subcommand joins the dispatching wrapper's passthrough list in the same change, and a test runs every documented subcommand through the real wrapper (2026-12-07)
 - stack-cli: a Config keys section: one `key|type|default` table with a checker per type, defaults equal to the old behaviour, an explicit sentinel for an empty list, and tests that hold the table to the JSON schema and two implementations of the same rules to each other (2026-12-07)
 - stack-cli: a Calling other CLIs section: an older distribution `gh` rejects newer `--json` fields, so retry without them and fetch them through `gh api`, report the first meaningful stderr line, and test with a stub that rejects the newer fields (2026-12-07)
