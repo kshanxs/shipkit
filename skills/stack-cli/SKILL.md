@@ -140,6 +140,12 @@ A wrapper that forwards to a command that changes the system is tested with a st
 its argv. Before the wrapper runs for real even once, the stub must show that `--dry-run` and `--print`
 arrived, and that a flag the wrapper cannot pass on makes it refuse.
 
+A CLI split into a thin wrapper and an engine often passes only a fixed list of subcommands through.
+A subcommand added to the engine goes into that list in the same change, and at least one test runs
+the real wrapper (in a throwaway `HOME`, against example config) for every subcommand the docs name;
+tests on the engine alone and on the help text pass while the wrapper stops at its usage line. A
+test that every subcommand in the wrapper's help line is dispatched catches the rest.
+
 | Case | Must hold |
 |---|---|
 | Fresh machine | Works with an empty `HOME` and no config |
@@ -148,6 +154,7 @@ arrived, and that a flag the wrapper cannot pass on makes it refuse.
 | Path with spaces, odd username | Still works |
 | Missing tool, unsupported OS | A clear message and a non-zero exit |
 | Failure halfway | Non-zero exit, nothing half-written, and a re-run recovers |
+| Every documented subcommand, through the real wrapper | Reaches the engine instead of the usage line |
 | `--json` | `json.loads(stdout)` succeeds on every path, including errors and skipped items |
 | Minimal `PATH` (`env -i HOME=$HOME PATH=/usr/bin:/bin`) | Same results as from a login shell: the way a service, cron or ssh runs it |
 | Remote copy one version behind (a stub that rejects unknown flags, or one target that fails) | The new option still reaches it or is skipped with a message, and the fan-out exits non-zero naming the failed target |
