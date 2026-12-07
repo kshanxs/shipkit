@@ -57,6 +57,17 @@ trap 'rm -rf "$tmp"' EXIT
 - Prefer the standard library in a tool that must run before anything is installed.
 - Pass commands as a list, never a shell string built from input.
 
+## Calling other CLIs
+
+- Distribution packages lag upstream: the `gh` in an LTS repository rejects newer `--json` fields
+  (`stateReason`, `closingIssuesReferences`) with `Unknown JSON field` and exit 1, and the feature
+  that asked for them fails for every user on that version. Treat `Unknown JSON field` as an older
+  `gh`: retry without the field and fetch it through `gh api` (REST), which every version supports.
+  The same goes for any tool whose output fields grow between versions.
+- Report the first meaningful line of a failed command's stderr, not the last: `gh` ends that error
+  with an indented list of the fields it knows, so the last line reads `url` and explains nothing.
+- Test with a stub of the tool that rejects the newer fields the way the old version does.
+
 ## Services an installer sets up
 
 - A systemd user unit runs with a minimal `PATH` that usually lacks `~/.local/bin`: set
