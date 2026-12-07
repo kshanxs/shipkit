@@ -50,6 +50,23 @@ trap 'rm -rf "$tmp"' EXIT
   Avoid them in portable scripts, or check the platform first.
 - Never pipe a download into a shell without saying so. Download to a file over HTTPS, then run it.
 
+## Config keys
+
+When a script's behaviour moves from hard-coded steps into config keys:
+
+- Declare every key once, as a table in the script (`key|type|default`), with one checker per type
+  (bool, integer range, enum, list, path-safe name). A `case` branch per key drifts and lets values
+  through unchecked.
+- Keep each default equal to the old hard-coded behaviour, so adding a key changes nothing until
+  someone sets it.
+- Write an empty list as an explicit sentinel (`none`): an empty value is easily read as "use the
+  default" on the other side.
+- When another program writes that config from a JSON schema (a dashboard, an engine), add a test
+  that parses the script's table and requires the same keys and defaults as the schema, so both
+  fail together when one changes.
+- When the same layering or merge rules are implemented in two languages, add a test that runs both
+  on one fixture and compares the results.
+
 ## Python and Node tools
 
 - Use the argument parser for `--help` and usage errors. State the minimum runtime and check it at

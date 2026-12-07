@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- stack-cli: a Config keys section: one `key|type|default` table with a checker per type, defaults equal to the old behaviour, an explicit sentinel for an empty list, and tests that hold the table to the JSON schema and two implementations of the same rules to each other (2026-12-07)
 - stack-cli: a Calling other CLIs section: an older distribution `gh` rejects newer `--json` fields, so retry without them and fetch them through `gh api`, report the first meaningful stderr line, and test with a stub that rejects the newer fields (2026-12-07)
 - perf-watch: prepared statements switch to a generic plan from the sixth run on a connection, so run a statement six times or force the generic plan before trusting it, and keep a rewrite only if it wins under both plan modes on the target host; stack-backend: a Query plans section with `SET LOCAL plan_cache_mode = force_custom_plan` where measured, and plan tests that do not depend on missing statistics (2026-12-07)
 - stack-backend: Alembic revision ids stay within the default `varchar(32)` version column, held by a test, with `CONCURRENTLY` steps written to re-run; stack-cli: `pgrep -f` and `pkill -f` match the shell running the check, over ssh too, so use a pattern that cannot match itself (2026-12-07)
