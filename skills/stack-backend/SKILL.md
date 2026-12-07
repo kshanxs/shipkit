@@ -104,6 +104,14 @@ inserts it idempotently (`INSERT ... ON CONFLICT DO NOTHING`).
   sealed under (`SEALED_AS = {"new_type": "old_type"}`), so old and new records seal and verify
   alike. Test it: seal a record under the old value, rename it as the migration does, and assert it
   still verifies; the test must fail without the alias.
+- Alembic's default `alembic_version.version_num` is `varchar(32)`. A longer, descriptive revision id
+  fails `alembic upgrade` with `value too long for type character varying(32)` on the version
+  update, after the migration's own work: an index built with `CREATE INDEX CONCURRENTLY` inside
+  `autocommit_block()` is already committed, so the index exists and the version did not move.
+  Schemas built from the models never run that update, so only the real chain shows it. Keep
+  revision ids at 32 characters or fewer, with a test that loads every file in the versions folder
+  and asserts `len(revision) <= 32` (skip it if the project widened the column), and write
+  `CONCURRENTLY` steps with `IF [NOT] EXISTS` so a re-run recovers.
 - An embedded database (SQLite in a file the app owns) gets a copy before a migration that touches
   data: `VACUUM INTO` a backup, then migrate. See `references/node.md` for the Node details,
   including why a synchronous subprocess or file read must never run on a request path.

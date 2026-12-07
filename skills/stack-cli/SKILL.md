@@ -41,6 +41,11 @@ trap 'rm -rf "$tmp"' EXIT
   `state="ok$([ "$x" = true ] && echo ', extra')"` ends the script, with no message, when the test is false.
   Give it a fallback (`&& echo ', extra' || true`) or use an `if`. The opposite trap: `local v="$(cmd)"`
   hides a failing `cmd`, so declare with `local v` first, then assign.
+- `pgrep -f` and `pkill -f` match against full command lines, including the shell running the
+  check: `ssh host 'pgrep -f job-runner.sh'` always finds the remote `bash -c '...'` that holds the
+  pattern, so a wait-until-idle loop never ends, and `pkill -f` can kill the checking shell. Use a
+  pattern that cannot match itself (`pgrep -f 'job-runne[r].sh'`), or check a PID file or a
+  listening port.
 - macOS ships BSD tools and an old bash: `sed -i`, `readlink -f`, `date -d` and `grep -P` differ.
   Avoid them in portable scripts, or check the platform first.
 - Never pipe a download into a shell without saying so. Download to a file over HTTPS, then run it.

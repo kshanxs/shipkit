@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- stack-backend: Alembic revision ids stay within the default `varchar(32)` version column, held by a test, with `CONCURRENTLY` steps written to re-run; stack-cli: `pgrep -f` and `pkill -f` match the shell running the check, over ssh too, so use a pattern that cannot match itself (2026-12-07)
 - stack-container skill (`/docker`, `/container`) and a build step when a Dockerfile, `.dockerignore` or compose file changes: `.dockerignore` first, layers ordered for the cache, cleanup in the same `RUN`, multi-stage onto slim, distroless or scratch, BuildKit secret mounts, a non-root `USER`, exec-form `CMD`, digest pins with automated updates and a scanner; `check_dockerfile.py` holds every Dockerfile to the rules (`--json`, `--strict`, inline `ignore=`), and ship-check gains a "Container images" group (2026-12-06)
 - agent-sandbox skill (`/sbx`, `/isolate`): run coding agents in Docker Sandboxes (sbx microVMs), with the lifecycle, the filesystem, credential and network walls, what survives a stop or a remove, MCP servers, kits, and when a container, microVM or full VM fits; commands checked against Docker's sbx reference as of 2026-12 (2026-12-06)
 - moonshot skill (`/moonshot`, `/distill`): long agent runs toward a hard numeric target: benchmark the real symptom first, numeric exit criteria, autonomy proved on low-risk work, a stalled run handed to another model family or a council, and the exploratory branch distilled into small pull requests (2026-12-06)
