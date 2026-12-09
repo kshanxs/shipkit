@@ -97,6 +97,13 @@ under `sim-out/monitor/`.
 - Cache: `redis-cli INFO stats memory clients` (ops/s, hits and misses, evictions, memory) and
   `SLOWLOG GET 20`; sample keys (`--scan`) to check each carries a tenant segment.
 
+- Explain a latency floor before reporting it. On a quiet host with the `powersave` CPU governor
+  and Docker's userland port proxy, one database or cache round trip can take about 1 ms when
+  requests are several milliseconds apart and well under half that back to back, so latency drops
+  as load rises. Time bare round trips (`SELECT 1`, `PING`) at the same spacing as the run to tell
+  the environment from the code, and note the governor
+  (`/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor`) in stats.md.
+
 ### 7. Outside providers
 
 Everything in mock mode (email, SMS, push, payments, storage). Count calls per provider; flag any

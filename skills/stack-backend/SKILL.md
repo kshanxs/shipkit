@@ -145,6 +145,46 @@ install's: `tenant_today()`, `local_today()`),
 never `date.today()` or `datetime.now()`: servers run on UTC, and a day boundary is a bug factory.
 Test it.
 
+## Moving a route to another service
+
+Applies when routes move one at a time from an old service to a new one behind a gateway that
+answers the moved routes and proxies the rest (the strangler pattern), or when a service is split.
+Skip it for a single service.
+
+- **The old framework's middleware is part of the route's contract.** List what it added to every
+  answer and did on every request: rate-limit headers (`X-RateLimit-Limit`, `-Remaining`), CORS
+  headers (`Access-Control-*`, `Vary: Origin`), and the shared rate-limit budget each request
+  spends. Contract tests assert those headers on a 200, a 401 and a 403, the 429's body and
+  headers, and that two paths served by different services spend one budget. Check `HEAD` and
+  `OPTIONS` too: some frameworks (axum) answer `HEAD` for a `GET` route where the old one answered
+  405.
+- **Decide whether to hand a request back to the old service before counting it**, so a request
+  proxied there is not rate-limited twice.
+- **Before porting a write, list its side effects, and stop if one cannot be matched**: rows,
+  ledger and audit entries, cache keys or generations bumped, notifications, and everything run
+  after the answer (background tasks, push, jobs). Work the old service did in-process after the
+  response has no queue the new one can use; porting without it drops it silently. Route those
+  requests back to the old service (decided before the rate limit), or add an explicit hand-off
+  endpoint, rather than inventing a mechanism mid-port.
+- **A setting that changes behaviour reaches both services, and a missing one fails at start.**
+  The old service may read it from its own `.env` while the new one reads only its environment;
+  the new one then treats the feature as off and carries on without error. Document the setting
+  for both, and refuse to start when a feature is on without the secret it needs.
+- **Service-to-service calls are counted by the public rate limit.** A hand-off call from the new
+  service hits the old one's anonymous per-address limit and gets 429 under load. Exempt a call
+  only when it carries an internal token, compared in constant time
+  (`hmac.compare_digest`); a wrong or missing token is still counted.
+- **Contract-test teardown compares every table's row count before and after**, not only the
+  tables a test meant to write; a hand-kept purge list misses the ledger or idempotency table a new
+  write test adds.
+- Behaviour that looks bound to a browser session can often be reached over HTTP: a test sign-in
+  that returns a refresh token, exchanged once, gives a session-bound token. Mind the refresh
+  endpoint's own rate limit, and the per-address limit on unauthenticated requests when the suite
+  runs often.
+- A replay of live traffic against a shared database connects read-only at the session level
+  (`default_transaction_read_only=on` in the connection options), so anything the app tries at
+  start-up, such as `CREATE INDEX`, is refused instead of run.
+
 ## Running and testing (uv)
 
 ```bash
