@@ -124,10 +124,22 @@ evening = { "member.dashboard" = 1, "member.tasks" = 1, "owner.billing" = 0.5 }
 mixed = { "member.dashboard" = 2, "member.tasks" = 2, "member.create_task" = 1, "member.comment" = 1, "viewer.tasks" = 1, "owner.billing" = 0.3, "admin.members" = 0.3 }
 abuse = { "abuse.other_header" = 1, "abuse.other_path" = 1, "abuse.viewer_writes" = 1 }
 
-# The run fails (exit 1) when any of these is broken.
+# How latency is measured for the thresholds and the per-request table.
+[latency]
+measure = "felt"                      # "felt": from when the request was due to its answer, so a backed-up
+                                      # client counts; "server": the answer alone, from when it was sent
+warmup_s = 0                          # seconds at the start left out of latency (cold starts); errors still count
+
+# The run fails (exit 1) when any of these is broken. Latency thresholds (any pNN_ms) are judged on
+# successful answers only; 5xx and no answer count in error_rate. A percentile needs 10 / (1 - p)
+# answers (200 for p95, 1000 for p99) or it is reported TOO FEW, neither passed nor failed.
 [thresholds]
 error_rate = 0.01                     # share of 5xx or no answer
 p95_ms = 800
 p99_ms = 2000
 abuse_2xx = 0                         # leak probes answered 2xx
 not_replayed = 0                      # changes sent twice with one key and done twice
+
+# One request kind can have its own: a table named after it, with pNN_ms and error_rate keys.
+# [thresholds."member.create_task"]
+# p95_ms = 400
