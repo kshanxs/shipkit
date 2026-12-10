@@ -86,8 +86,14 @@ def make_handler(fail_rate: float, delay_ms: float, tenant_header: str):
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    # socketserver listens with a backlog of 5: a burst of new connections overflows it, and the
+    # dropped SYNs are retried after a second, which shows up as a p95 near 1000 ms.
+    request_queue_size = 512
+
+
 def serve(port: int, fail_rate: float = 0.0, delay_ms: float = 0.0, tenant_header: str = "X-Workspace-ID") -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(fail_rate, delay_ms, tenant_header))
+    server = Server(("127.0.0.1", port), make_handler(fail_rate, delay_ms, tenant_header))
     server.daemon_threads = True
     return server
 

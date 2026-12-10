@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- load-sim: `sim.py compare --before A --after B`, a per-request-kind latency comparison of two runs (Mann-Whitney rank test plus the p50 and p95 change, exit 1 when one is slower), used by perf-watch for the same route at two tenant counts; `[thresholds."<request>"]` tables for one request kind's own thresholds; any `pNN_ms` threshold; `[latency] warmup_s`; a `scheduled_s` column in `requests.csv` (2026-12-10)
 - stack-backend: a Moving a route to another service section for gateway (strangler) ports: the old middleware's headers and shared rate-limit budget are part of the contract, decide the hand-back before counting, list a write's side effects and stop on one that cannot be matched, settings both services need fail at start when missing, internal calls exempted from the rate limit only by a constant-time token, a whole-database row-count census in teardown, session-bound tokens over HTTP, read-only replay connections; perf-watch: explain a latency floor (CPU governor, Docker port proxy) with bare round trips at the same spacing (2026-12-09)
 - stack-web: `--legacy-peer-deps` drops peers other packages import, so run the production build after it and list those peers directly; `npm ci --dry-run` deletes `node_modules`; a small `resolve.alias` shim for a React Native library's few web imports; Tailwind's preflight removes list markers from third-party renderers, so restore them on the wrapper and test the computed `listStyleType` (2026-12-07)
 - stack-cli: a new engine subcommand joins the dispatching wrapper's passthrough list in the same change, and a test runs every documented subcommand through the real wrapper (2026-12-07)
@@ -44,6 +45,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- load-sim: latency is timed from when the arrival schedule said to send a request (wrk2's fix for coordinated omission), and thresholds judge it felt (queue plus answer) by default, with `[latency] measure = "server"` for the answer alone; latency thresholds use successful answers only, requests never sent before the run ended count in `error_rate`, a percentile with fewer than 10 / (1 - p) answers is reported TOO FEW instead of PASS, and unknown threshold names or request kinds are refused; the stub server's listen backlog no longer drops bursts of connections into one-second SYN retries; harden's in-process latency recipe times from before the concurrency gate and leaves out error answers (2026-12-10)
 - stack-web: a global reduced-motion rule makes infinite animations flicker; stop looping animations under reduced motion instead (2026-11-26)
 - stack-backend: an embedded SQLite section for Node (`node:sqlite`): one module for the database, pragmas and file mode, migrations with a backup first, `db check`, hot copies, a WAL restore drill, index parity with an existing search, and test state folders set before import (2026-11-26)
 - stack-web: check contrast once per theme, and status text against its own tint (2026-11-25)

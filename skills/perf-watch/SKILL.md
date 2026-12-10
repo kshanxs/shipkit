@@ -51,7 +51,8 @@ under `sim-out/monitor/`.
 
 - Rows per tenant of the busiest tables, and the database size, at 3, 50 and 500 tenants. A table
   that grows faster than the number of tenants is a finding.
-- The same endpoint's p95 at 50 and 500 tenants with the same `--rps`: a route whose time grows with
+- The same endpoint's p95 at 50 and 500 tenants with the same `--rps`, compared with load-sim's
+  `sim.py compare --before <50> --after <500>` rather than by eye: a route whose time grows with
   the number of tenants scans across them (a missing tenant column in an index, a query without the
   tenant filter).
 

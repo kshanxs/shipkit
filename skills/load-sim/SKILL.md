@@ -33,6 +33,7 @@ python3 $SK/load-sim/scripts/stub_server.py --port 8077 &   # a stand-in API tha
 $S plan --profile peak --count 10        # the calls a run would make; nothing is sent
 $S run --profile peak --rps 20 --duration 10                 # against the stub: a clean result
 $S demand --tenants 500                  # the busiest hour for 500 tenants, estimated
+$S compare --before sim-out/A --after sim-out/B             # did latency move? exit 1 if slower
 ```
 
 `load-scenario.toml` ([references/scenario.example.toml](references/scenario.example.toml)) holds
@@ -46,11 +47,35 @@ everything about the product, so the driver holds none of it:
 | `[population]`, `[peak]` | People per tenant by role, their requests in the busiest hour, the share active: what `demand` multiplies |
 | `[[requests]]` | Each request kind: method, path and body with placeholders, `idempotency`, `replay` (share sent twice with one key), `cross_tenant` and `expect = "4xx"` for leak probes |
 | `[profiles]` | Relative weights of request kinds for a part of the day (`peak`, `evening`, `mixed`, `abuse`) |
-| `[thresholds]` | `error_rate`, `p95_ms`, `p99_ms`, `abuse_2xx`, `not_replayed`: the run exits 1 when one fails |
+| `[latency]` | `measure`: `felt` (default, from when the request was due) or `server` (the answer alone); `warmup_s` left out of latency |
+| `[thresholds]` | `error_rate`, any `pNN_ms` (`p95_ms`, `p99_ms`), `abuse_2xx`, `not_replayed`, and a `[thresholds."<request>"]` table per request kind: the run exits 1 when one fails |
 
 Point it at your app: change `base_url`, mint tokens on the test stack and use `auth.mode = "env"`
 or `tokens_file`, list your routes as `[[requests]]`, and weight them in profiles from what your
 analytics say people do.
+
+## How latency is judged
+
+A load generator that times a request from when a worker picks it up hides the wait behind a slow
+answer (coordinated omission): a 1 s stall can read as a p99 of a few milliseconds. `sim.py` times
+every request from when the arrival schedule said to send it, as wrk2 does.
+
+- **Felt by default.** Thresholds judge queue plus answer. A run whose client backs up fails even
+  when each answer was quick; switch to `measure = "server"` only to separate the server from the
+  driver, and say which one a number is.
+- **Successful answers only.** A fast 500 must not improve p95, and a timeout is not a latency:
+  5xx, no answer and requests never sent before the run ended count in `error_rate`.
+- **Enough answers.** A percentile p needs 10 / (1 - p) answers (200 for p95, 1000 for p99, per
+  request kind for a kind's own threshold). Fewer is reported `TOO FEW`, neither PASS nor FAIL;
+  run longer or faster rather than reading it as a pass.
+- **Per request kind.** A global p95 lets many quick reads hide one slow write. Give the writes and
+  the heaviest reads their own `[thresholds."<request>"]` table.
+- **Warm-up.** Cold caches, connection pools and JIT land in the first seconds; `warmup_s` leaves
+  them out of latency, never out of the error count.
+- **Compare runs, do not eyeball them.** `sim.py compare` tests each request kind's shift with a
+  Mann-Whitney rank test and calls it slower or faster only when p < 0.01 and the p50 moved by 10%
+  or more (`--alpha`, `--min-change`); a p95-only rise is shown, not tested. Use it for before and
+  after a change, and for the same route at 50 and 500 tenants.
 
 ## How it stays cheap
 
@@ -73,7 +98,7 @@ Stop at the first that fails its threshold and report it.
 | Baseline | All tenants, `--rps 50 --duration 120` | Reference p95 with all the data |
 | Demand | `--rps` = the `demand` estimate, 10 minutes | A normal busiest hour |
 | Spike | The peak profile at twice the estimate | The burst |
-| Breakpoint | Raise `--rps` by half each run until 5xx > 1% or p95 > 2 s | Where it breaks, and why (perf-watch) |
+| Breakpoint | Raise `--rps` by half each run until 5xx > 1% or p95 > 2 s (set those thresholds and loop until `run` exits 1) | Where it breaks, and why (perf-watch) |
 | Soak (optional) | `mixed` at the estimate, 30 to 60 minutes | Leaks, pool exhaustion |
 
 Run the abuse profile at every size: every leak probe must come back 4xx. One address per tenant
@@ -105,8 +130,9 @@ Lessons that make a run measure the API instead of the harness:
 - **Read CPU from `top`, not `ps`.** `ps -o %cpu` is the average since the process started; take
   live per-process CPU from `top -b -d 10` or `pidstat`.
 
-Output: `sim-out/<time>-<profile>/requests.csv` (time, request, status, ms, queued ms, tenant, code)
-and `summary.md` (per request kind, slowest p95 first, with the thresholds PASS or FAIL).
+Output: `sim-out/<time>-<profile>/requests.csv` (time, request, status, ms, queued ms, tenant, code,
+scheduled time) and `summary.md` (felt and server percentiles, per request kind slowest p95 first,
+with the thresholds PASS, FAIL or TOO FEW).
 
 ## Correctness after load (same database)
 

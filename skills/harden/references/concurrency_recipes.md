@@ -127,22 +127,30 @@ raise partway through (patch a later step) and count rows afterwards on a fresh 
 ## 5. Latency in-process
 
 ```python
-import statistics, time
+import asyncio, math, statistics, time
 
 async def timed(client, n, at_once, call):
-    gate, took = asyncio.Semaphore(at_once), []
+    gate, felt, served = asyncio.Semaphore(at_once), [], []
 
     async def one():
+        due = time.perf_counter()  # before the gate: waiting for a slot is part of the latency
         async with gate:
             start = time.perf_counter()
             answer = await call(client)
-            took.append((time.perf_counter() - start) * 1000)
-            return answer.status_code
+            end = time.perf_counter()
+        if answer.status_code < 400:  # a fast error must not improve the percentiles
+            felt.append((end - due) * 1000)
+            served.append((end - start) * 1000)
+        return answer.status_code
 
     codes = await asyncio.gather(*(one() for _ in range(n)))
-    took.sort()
-    return codes, statistics.median(took), took[int(len(took) * 0.95) - 1]
+    p95 = lambda xs: sorted(xs)[max(0, math.ceil(0.95 * len(xs)) - 1)] if xs else None
+    return codes, {"felt_p50": statistics.median(felt) if felt else None, "felt_p95": p95(felt), "server_p95": p95(served)}
 ```
+
+Report the felt p95 against the stated target: the burst's people all clicked at once, and the
+last of them waited for a slot. The server p95 says how long one answer took. With fewer than 200
+successful answers, say the p95 is from too few to judge.
 
 In-process figures leave out the network and the server's workers; they compare two versions of
 the code, they do not measure capacity. For that, run the server and use `adversarial_runner.py`

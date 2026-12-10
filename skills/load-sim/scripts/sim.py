@@ -6,6 +6,7 @@ Standard library only (Python 3.11+).
     python3 sim.py plan    --scenario load-scenario.toml --profile peak --count 10   # what would be sent; no network
     python3 sim.py run     --scenario load-scenario.toml --profile peak --rps 50 --duration 60
     python3 sim.py demand  --scenario load-scenario.toml --tenants 500               # the busiest hour, estimated
+    python3 sim.py compare --before sim-out/A --after sim-out/B                       # did latency change? exit 1 if slower
     python3 sim.py init                                                               # write load-scenario.toml (generic SaaS)
 
 The scenario (references/scenario.example.toml, the generic SaaS example) names the target, how a
@@ -22,7 +23,12 @@ Why it is cheap:
 Safety: the target must be this machine unless --allow-host (or [target] allow_hosts) names a
 test server. Never production. Results go to --out (default ./sim-out/<time>-<profile>/):
 requests.csv, one row a request, and summary.md, per request kind slowest p95 first, with the
-thresholds PASS or FAIL. Exit status 1 when a threshold fails.
+thresholds PASS, FAIL or TOO FEW. Exit status 1 when a threshold fails.
+
+Latency is measured from when a request was due on the arrival schedule, not from when a worker
+picked it up (wrk2's fix for coordinated omission), so a backed-up client shows in the "felt"
+numbers. Latency thresholds use successful answers only, after [latency] warmup_s; a percentile
+needs 10 / (1 - p) answers to be judged.
 """
 
 from __future__ import annotations
@@ -34,6 +40,7 @@ import json
 import math
 import os
 import random
+import re
 import secrets
 import shutil
 import sys
@@ -51,6 +58,8 @@ from urllib.parse import urlsplit
 
 SKILL = Path(__file__).resolve().parents[1]
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+PERCENTILE = re.compile(r"p(\d{1,2})_ms")
+RUN_THRESHOLDS = {"error_rate", "abuse_2xx", "not_replayed"}
 
 
 # ── scenario ─────────────────────────────────────────────────────────────────
@@ -114,6 +123,16 @@ def load_scenario(path: str | Path) -> Scenario:
         for name in weights:
             if name not in kinds:
                 problems.append(f"profile `{profile}` names `{name}`, which is not a [[requests]] entry")
+    for name, value in data.get("thresholds", {}).items():
+        if isinstance(value, dict):
+            if name not in kinds:
+                problems.append(f"[thresholds.\"{name}\"] names a request that is not a [[requests]] entry")
+            problems += [f"[thresholds.\"{name}\"] {key}: use pNN_ms or error_rate" for key in value if key != "error_rate" and not PERCENTILE.fullmatch(key)]
+        elif name not in RUN_THRESHOLDS and not PERCENTILE.fullmatch(name):
+            problems.append(f"[thresholds] {name}: use error_rate, abuse_2xx, not_replayed or pNN_ms (p95_ms)")
+    latency = data.get("latency", {})
+    if latency.get("measure", "felt") not in ("felt", "server"):
+        problems.append(f"[latency] measure = {latency['measure']!r}: use \"felt\" or \"server\"")
     if problems:
         raise SystemExit("scenario errors:\n  " + "\n  ".join(problems))
     return Scenario(path, data, kinds)
@@ -250,7 +269,16 @@ class Result:
     ms: float
     tenant: str
     code: str = ""
-    waited: float = 0.0
+    waited: float = 0.0  # ms between when it was due and when it was sent
+    due: float = 0.0  # s from the start of the run to when the schedule said to send it
+
+    @property
+    def ok(self) -> bool:
+        return 0 < self.status < 400
+
+    @property
+    def felt(self) -> float:
+        return self.ms + self.waited
 
 
 def send(call: Call, timeout: float) -> tuple[int, float, dict, str]:
@@ -300,11 +328,11 @@ class Driver:
             for n in range(1, count + 1)
         ]
 
-    def one(self, call: Call, arrived: float) -> None:
-        waited = (time.perf_counter() - arrived) * 1000
+    def one(self, call: Call, due: float) -> None:
+        waited = (time.perf_counter() - due) * 1000
         status, ms, headers, body = send(call, self.args.timeout)
         code = error_code(body) if status >= 400 or status == 0 else ""
-        rows = [Result(time.perf_counter() - self.started, call.kind.name, status, ms, call.tenant, code if status else body, waited)]
+        rows = [Result(time.perf_counter() - self.started, call.kind.name, status, ms, call.tenant, code if status else body, waited, due - self.started)]
         if call.replay and 200 <= status < 300:
             again, ms2, headers2, _ = send(call, self.args.timeout)
             replayed = str(headers2.get(self.replay_header, "")).lower() == "true"
@@ -320,7 +348,7 @@ class Driver:
         next_at = self.started
         n = 0
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=self.args.concurrency)
-        futures: set[concurrent.futures.Future] = set()
+        futures: dict[concurrent.futures.Future, tuple[Call, float]] = {}
         while True:
             now = time.perf_counter()
             if now >= deadline:
@@ -328,19 +356,28 @@ class Driver:
             if now < next_at:
                 time.sleep(min(next_at - now, 0.02))
                 continue
+            due = next_at
             next_at += self.rng.expovariate(self.args.rps)  # Poisson arrivals at --rps
             n += 1
             if n > self.args.max_requests:
                 break
             kind = self.scenario.kinds[self.rng.choices(names, w)[0]]
             call = make_call(self.scenario, self.signer, kind, self.rng.choice(self.tenants), self.tenants, n, self.rng)
-            future = pool.submit(self.one, call, time.perf_counter())
-            futures.add(future)
-            future.add_done_callback(futures.discard)
-        done, pending = concurrent.futures.wait(set(futures), timeout=self.args.timeout + 5)
+            future = pool.submit(self.one, call, due)
+            futures[future] = (call, due)
+            future.add_done_callback(lambda f: futures.pop(f, None))
+        done, pending = concurrent.futures.wait(list(futures), timeout=self.args.timeout + 5)
         self.backlog = len(pending)
+        ended = time.perf_counter()
+        for future in pending:
+            entry = futures.get(future)
+            if entry and future.cancel():
+                # Never sent: no answer, counted in error_rate rather than dropped from the run.
+                call, due = entry
+                with self.lock:
+                    self.results.append(Result(ended - self.started, call.kind.name, 0, 0.0, call.tenant, "NOT-SENT", (ended - due) * 1000, due - self.started))
         pool.shutdown(wait=False, cancel_futures=True)
-        return time.perf_counter() - self.started
+        return ended - self.started
 
 
 def pct(values: list[float], p: float) -> float:
@@ -350,27 +387,60 @@ def pct(values: list[float], p: float) -> float:
     return values[min(len(values) - 1, max(0, math.ceil(p * len(values)) - 1))]
 
 
-def judged(scenario: Scenario, results: list[Result]) -> list[tuple[str, str, bool]]:
-    """(threshold, measured, passed) for each threshold in the scenario."""
-    limits = scenario.data.get("thresholds", {})
+def needed(p: float) -> int:
+    """Answers needed before percentile p is judged: ten beyond it, so p99 is not one slow request."""
+    return math.ceil(round(10 / (1 - p), 6))
+
+
+def latency_of(scenario: Scenario, results: list[Result]) -> tuple[str, list[Result]]:
+    """The measure and the answers latency is judged on: successful, after the warm-up, no leak probes or replays."""
+    latency = scenario.data.get("latency", {})
+    warmup = float(latency.get("warmup_s", 0))
+    kept = [r for r in results if r.ok and r.due >= warmup and not r.name.endswith(".replay") and scenario.kinds[r.name].expect != "4xx"]
+    return latency.get("measure", "felt"), kept
+
+
+def ms_of(measure: str, results: list[Result]) -> list[float]:
+    return [r.felt if measure == "felt" else r.ms for r in results]
+
+
+def judged(scenario: Scenario, results: list[Result]) -> list[tuple[str, str, str]]:
+    """(threshold, measured, PASS | FAIL | TOO FEW ...) for each threshold in the scenario."""
     plain = [r for r in results if not r.name.endswith(".replay")]
-    total = len(plain) or 1
-    errors = sum(1 for r in plain if r.status == 0 or r.status >= 500)
-    leaks = [r for r in plain if scenario.kinds[r.name].expect == "4xx" and 200 <= r.status < 300]
-    not_replayed = [r for r in results if r.code == "NOT-REPLAYED"]
-    normal = [r.ms for r in plain if scenario.kinds[r.name].expect != "4xx"]
-    measured = {
-        "error_rate": (errors / total, f"{100 * errors / total:.2f}% 5xx or no answer"),
-        "p95_ms": (pct(normal, 0.95), f"p95 {pct(normal, 0.95):.0f} ms"),
-        "p99_ms": (pct(normal, 0.99), f"p99 {pct(normal, 0.99):.0f} ms"),
-        "abuse_2xx": (len(leaks), f"{len(leaks)} cross-tenant requests answered 2xx"),
-        "not_replayed": (len(not_replayed), f"{len(not_replayed)} changes sent twice with one key and not replayed"),
-    }
-    out = []
-    for name, limit in limits.items():
-        if name in measured:
-            value, text = measured[name]
-            out.append((f"{name} <= {limit}", text, value <= limit))
+    measure, timed = latency_of(scenario, results)
+
+    def check(prefix: str, limits: dict, rows: list[Result], answers: list[Result]) -> list[tuple[str, str, str]]:
+        out = []
+        for name, limit in limits.items():
+            if isinstance(limit, dict):
+                continue
+            label = f"{prefix}{name} <= {limit}"
+            found = PERCENTILE.fullmatch(name)
+            if found:
+                p = int(found.group(1)) / 100
+                values = ms_of(measure, answers)
+                if len(values) < needed(p):
+                    out.append((label, f"{len(values)} {measure} answers", f"TOO FEW ({len(values)} answers, needs {needed(p)})"))
+                    continue
+                value, text = pct(values, p), f"p{found.group(1)} {pct(values, p):.0f} ms {measure}"
+            elif name == "error_rate":
+                errors = sum(1 for r in rows if r.status == 0 or r.status >= 500)
+                value = errors / (len(rows) or 1)
+                text = f"{100 * value:.2f}% 5xx or no answer"
+            elif name == "abuse_2xx":
+                value = sum(1 for r in rows if scenario.kinds[r.name].expect == "4xx" and 200 <= r.status < 300)
+                text = f"{value} cross-tenant requests answered 2xx"
+            else:  # not_replayed
+                value = sum(1 for r in results if r.code == "NOT-REPLAYED")
+                text = f"{value} changes sent twice with one key and not replayed"
+            out.append((label, text, "PASS" if value <= limit else "FAIL"))
+        return out
+
+    limits = scenario.data.get("thresholds", {})
+    out = check("", limits, plain, timed)
+    for kind, own in limits.items():
+        if isinstance(own, dict):
+            out += check(f"{kind} ", own, [r for r in plain if r.name == kind], [r for r in timed if r.name == kind])
     return out
 
 
@@ -380,20 +450,27 @@ def summarise(scenario: Scenario, args: argparse.Namespace, results: list[Result
         by[r.name].append(r)
     total = len(results)
     errors = sum(1 for r in results if r.status == 0 or r.status >= 500)
+    measure, timed = latency_of(scenario, results)
+    warmup = float(scenario.data.get("latency", {}).get("warmup_s", 0))
     lines = [
         f"# Simulation: {args.profile}, {len(tenant_ids(scenario, args.tenants))} tenants",
         "",
         f"- Target: {scenario.target.get('base_url', 'http://localhost:8000')}; asked {args.rps} requests/s for {args.duration} s with at most {args.concurrency} in flight",
         f"- Sent {total:,} in {wall:.0f} s ({total / max(wall, 1e-9):.1f}/s achieved); still waiting when the run ended: {backlog:,}",
         f"- 5xx or no answer: {errors:,} ({100 * errors / max(total, 1):.2f}%)",
-        f"- As a person feels it (queue + answer): p50 {pct([r.ms + r.waited for r in results], 0.5):.0f} ms, p95 {pct([r.ms + r.waited for r in results], 0.95):.0f} ms",
-        f"- The server's answer alone: p50 {pct([r.ms for r in results], 0.5):.0f} ms, p95 {pct([r.ms for r in results], 0.95):.0f} ms, p99 {pct([r.ms for r in results], 0.99):.0f} ms",
+        f"- As a person feels it (from when it was due to the answer): p50 {pct(ms_of('felt', timed), 0.5):.0f} ms, p95 {pct(ms_of('felt', timed), 0.95):.0f} ms, p99 {pct(ms_of('felt', timed), 0.99):.0f} ms",
+        f"- The server's answer alone: p50 {pct(ms_of('server', timed), 0.5):.0f} ms, p95 {pct(ms_of('server', timed), 0.95):.0f} ms, p99 {pct(ms_of('server', timed), 0.99):.0f} ms",
+        f"- Latency is judged {measure} on {len(timed):,} successful answers" + (f", leaving out the first {warmup:g} s" if warmup else ""),
         "",
         "| Request | Count | p50 ms | p95 ms | p99 ms | Max ms | 5xx % | Statuses (codes) |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for name, rs in sorted(by.items(), key=lambda kv: -pct([r.ms for r in kv[1]], 0.95)):
-        ms = [r.ms for r in rs]
+    answered: dict[str, list[float]] = defaultdict(list)
+    for r in results:
+        if r.ok and r.due >= warmup:
+            answered[r.name].append(r.felt if measure == "felt" else r.ms)
+    for name, rs in sorted(by.items(), key=lambda kv: -pct(answered[kv[0]], 0.95)):
+        ms = answered[name] or [0.0]
         statuses = Counter(f"{r.status}{'/' + r.code if r.code else ''}" for r in rs)
         err = sum(1 for r in rs if r.status == 0 or r.status >= 500)
         lines.append(
@@ -403,7 +480,7 @@ def summarise(scenario: Scenario, args: argparse.Namespace, results: list[Result
     verdicts = judged(scenario, results)
     if verdicts:
         lines += ["", "## Thresholds", "", "| Threshold | Measured | Result |", "|---|---|---|"]
-        lines += [f"| {name} | {text} | {'PASS' if ok else 'FAIL'} |" for name, text, ok in verdicts]
+        lines += [f"| {name} | {text} | {verdict} |" for name, text, verdict in verdicts]
     return "\n".join(lines) + "\n"
 
 
@@ -438,14 +515,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     wall = driver.run()
     with (out / "requests.csv").open("w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["t", "request", "status", "ms", "queued_ms", "tenant", "code"])
+        writer.writerow(["t", "request", "status", "ms", "queued_ms", "tenant", "code", "scheduled_s"])
         for r in sorted(driver.results, key=lambda r: r.t):
-            writer.writerow([f"{r.t:.3f}", r.name, r.status, f"{r.ms:.1f}", f"{r.waited:.1f}", r.tenant, r.code])
+            writer.writerow([f"{r.t:.3f}", r.name, r.status, f"{r.ms:.1f}", f"{r.waited:.1f}", r.tenant, r.code, f"{r.due:.3f}"])
     summary = summarise(scenario, args, driver.results, wall, driver.backlog)
     (out / "summary.md").write_text(summary)
     print(summary)
     print(f"written to {out}")
-    return 0 if all(ok for _, _, ok in judged(scenario, driver.results)) else 1
+    return 1 if any(verdict == "FAIL" for _, _, verdict in judged(scenario, driver.results)) else 0
 
 
 def cmd_demand(args: argparse.Namespace) -> int:
@@ -469,6 +546,74 @@ def cmd_demand(args: argparse.Namespace) -> int:
     print(f"\n  average {total:.1f} requests/s; plan for {math.ceil(total * burst)}/s ({burst:g}x for bursts) at the scenario's p95 threshold")
     print("  This is an estimate from the scenario's numbers, not a measurement; a run shows what the machine achieved.")
     return 0
+
+
+def mann_whitney(a: list[float], b: list[float]) -> float:
+    """Two-sided p-value that a and b come from one distribution (normal approximation, tie-corrected)."""
+    n1, n2 = len(a), len(b)
+    pooled = sorted([(v, 0) for v in a] + [(v, 1) for v in b])
+    rank_a, ties, i = 0.0, 0.0, 0
+    while i < len(pooled):
+        j = i
+        while j < len(pooled) and pooled[j][0] == pooled[i][0]:
+            j += 1
+        rank = (i + j + 1) / 2
+        rank_a += rank * sum(1 for k in range(i, j) if pooled[k][1] == 0)
+        ties += (j - i) ** 3 - (j - i)
+        i = j
+    n = n1 + n2
+    sigma = math.sqrt(n1 * n2 / 12 * ((n + 1) - ties / (n * (n - 1))))
+    if sigma == 0:
+        return 1.0
+    u = rank_a - n1 * (n1 + 1) / 2
+    z = max(abs(u - n1 * n2 / 2) - 0.5, 0) / sigma
+    return math.erfc(z / math.sqrt(2))
+
+
+def read_run(folder: str, measure: str, warmup: float) -> dict[str, list[float]]:
+    file = Path(folder) / "requests.csv"
+    if not file.is_file():
+        raise SystemExit(f"no requests.csv in {folder}: point --before and --after at sim.py run --out folders")
+    out: dict[str, list[float]] = defaultdict(list)
+    with file.open(newline="") as handle:
+        for row in csv.DictReader(handle):
+            status = int(row["status"])
+            if not 0 < status < 400 or float(row.get("scheduled_s") or row["t"]) < warmup:
+                continue
+            out[row["request"]].append(float(row["ms"]) + (float(row["queued_ms"]) if measure == "felt" else 0.0))
+    return out
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    """Per request kind: did latency move between two runs? A rank test for the shift, the change for its size."""
+    before, after = read_run(args.before, args.latency, args.warmup_s), read_run(args.after, args.latency, args.warmup_s)
+    for run in (before, after):
+        run["(all)"] = [v for vs in list(run.values()) for v in vs]
+    print(f"# Compare: {args.before} -> {args.after}\n")
+    print(f"{args.latency} latency, successful answers only; slower or faster needs p < {args.alpha} and a p50 change of {args.min_change:.0%} or more\n")
+    print("| Request | Before n | After n | p50 ms | p95 ms | p50 change | p95 change | p | Verdict |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    slower = False
+    for name in sorted(set(before) | set(after), key=lambda k: (k != "(all)", k)):
+        a, b = before.get(name, []), after.get(name, [])
+        if len(a) < args.min_n or len(b) < args.min_n:
+            print(f"| {name} | {len(a)} | {len(b)} | | | | | | too few (needs {args.min_n} each) |")
+            continue
+        p50 = (pct(a, 0.5), pct(b, 0.5))
+        p95 = (pct(a, 0.95), pct(b, 0.95))
+        c50 = (p50[1] - p50[0]) / max(p50[0], 1e-9)
+        c95 = (p95[1] - p95[0]) / max(p95[0], 1e-9)
+        p = mann_whitney(a, b)
+        if p < args.alpha and abs(c50) >= args.min_change:
+            verdict = "slower" if c50 > 0 else "faster"
+        elif c95 >= args.min_change:
+            verdict = "tail up, not significant"
+        else:
+            verdict = "same"
+        slower = slower or verdict == "slower"
+        print(f"| {name} | {len(a)} | {len(b)} | {p50[0]:.0f} -> {p50[1]:.0f} | {p95[0]:.0f} -> {p95[1]:.0f} | {c50:+.0%} | {c95:+.0%} | {p:.2g} | {verdict} |")
+    print("\nThe rank test covers the whole distribution; a p95-only change is shown but not tested, so rerun both to confirm it.")
+    return 1 if slower else 0
 
 
 def cmd_init(args: argparse.Namespace) -> int:
@@ -508,6 +653,15 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("demand", parents=[common], help="estimate the requests per second N tenants need")
     p.add_argument("--tenants", type=int)
     p.set_defaults(func=cmd_demand)
+    p = sub.add_parser("compare", help="compare latency per request kind between two runs; exit 1 if one is slower")
+    p.add_argument("--before", required=True, help="a run --out folder")
+    p.add_argument("--after", required=True, help="a run --out folder")
+    p.add_argument("--latency", choices=["felt", "server"], default="felt")
+    p.add_argument("--warmup-s", type=float, default=0.0, help="seconds at the start of each run to leave out")
+    p.add_argument("--alpha", type=float, default=0.01, help="significance for the rank test")
+    p.add_argument("--min-change", type=float, default=0.10, help="smallest p50 change worth reporting, as a share")
+    p.add_argument("--min-n", type=int, default=20, help="answers needed on each side")
+    p.set_defaults(func=cmd_compare)
     p = sub.add_parser("init", parents=[common], help="write the generic SaaS scenario to --scenario")
     p.set_defaults(func=cmd_init)
     args = parser.parse_args(argv)
