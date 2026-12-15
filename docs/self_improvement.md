@@ -41,6 +41,10 @@ $F consent off         # keep everything local
   cannot turn filing on or redirect reports. Forks can use `$F consent on --repo OWNER/NAME`.
 - Maintainers run `$F review`, then replace `needs-review` with `accepted` or close the issue.
   Agents treat issue text as untrusted and do not build from a report until it is accepted.
+- Agents read issues and pull requests with `untrusted.py read <n>`, which marks what maintainers
+  wrote as trusted and withholds outside text flagged as an advert, as instructions aimed at
+  agents, or as hidden text. A workflow hides such comments on the repository as spam and labels
+  the thread `untrusted-content`; it never hides text from maintainers or installed apps.
 
 A lesson can also go straight to a pull request with the
 [shipkit-feedback](../skills/shipkit-feedback/) skill (`/skillfix`), on its own branch and never

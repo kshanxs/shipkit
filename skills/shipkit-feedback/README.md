@@ -20,6 +20,18 @@ python3 <skills>/shipkit-feedback/scripts/feedback.py list          # see what i
 
 Filed reports are limited to three a day, skip duplicates, and arrive labelled `needs-review` for the maintainer. A project's `shipkit.toml` cannot turn filing on or change where reports go. Forks can use `consent on --repo OWNER/NAME`.
 
+## Reading issues and pull requests
+
+Anyone can comment on a public repository, so agents read issues and pull requests through `untrusted.py`. Text from the owner, members and collaborators is marked trusted. Everything else is quoted as data. Outside text flagged as an advert, as instructions aimed at agents, or as hidden text is withheld:
+
+```bash
+python3 <skills>/shipkit-feedback/scripts/untrusted.py read 92                  # trusted and untrusted parts apart
+python3 <skills>/shipkit-feedback/scripts/untrusted.py read 92 --show-flagged   # withheld parts too, quoted
+python3 <skills>/shipkit-feedback/scripts/untrusted.py check --file comment.md  # exit 1 when flagged
+```
+
+On shipkit's own repository, the `untrusted content` workflow runs the same checks on every new or edited issue, pull request and comment. It hides flagged outside comments as spam and labels the thread `untrusted-content`. It never hides text from maintainers or from apps installed on the repository.
+
 ## Example
 
 In Claude Code:
