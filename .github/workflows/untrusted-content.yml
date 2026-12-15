@@ -1,0 +1,34 @@
+name: untrusted content
+# Hides adverts, text aimed at agents and hidden text that people outside the project post, and
+# labels the thread `untrusted-content`. Runs the default branch's copy of the script, never code
+# from a pull request, and reads the event from its file instead of expanding it into the shell.
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, edited, reopened]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+concurrency:
+  group: untrusted-${{ github.event.issue.number || github.event.pull_request.number }}
+jobs:
+  moderate:
+    if: >-
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+        github.event.comment.author_association || github.event.issue.author_association || github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: skills/shipkit-feedback/scripts
+      - name: Hide and label flagged text from outside the project
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 skills/shipkit-feedback/scripts/untrusted.py moderate --event "$GITHUB_EVENT_PATH"
