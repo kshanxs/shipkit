@@ -30,7 +30,16 @@ under `sim-out/monitor/`.
   GC or a cache.
 - Count 429s per tenant address, `Idempotency-Replayed: true`, and replays that were not replayed.
 
+- Rank what to fix by **total** server time (requests x time a request), not by the slowest single
+  request: a 20 ms status poll every open tab sends every 30 s can cost more than a 2 s report run
+  a few times an hour. When polls dominate, compare making each poll cheaper with pushing changes
+  over one stream (server-sent events): the stream's memory and connections per open tab against
+  the polls' CPU.
+
 ### 2. Server side
+
+Before starting an app server for a measurement, check its database as load-sim's hard rules say:
+a server that migrates at start-up changes a shared or kept database.
 
 - The app's own metrics endpoint if it has one (route latency, pool use, backlog), sampled every
   10 to 30 seconds. An in-memory window is per worker: treat the client numbers as authoritative.
@@ -60,7 +69,10 @@ under `sim-out/monitor/`.
 
 - Run it with `shared_preload_libraries=pg_stat_statements`, `pg_stat_statements.track=all`,
   `log_min_duration_statement=200`, `log_lock_waits=on` (a compose override outside the repository).
-  `CREATE EXTENSION pg_stat_statements; SELECT pg_stat_statements_reset();` at t0.
+  `CREATE EXTENSION pg_stat_statements;` and, at t0, reset this database's statistics only:
+  `SELECT pg_stat_statements_reset(0, (SELECT oid FROM pg_database WHERE datname =
+  current_database()), 0);` (Postgres 12+). With no arguments the reset clears every database on
+  the server, other people's included.
 - After the run: the top 25 by `total_exec_time` and by `mean_exec_time`, the top by `calls`,
   `rows/calls` (unbounded lists), `shared_blks_read` (cache misses); `pg_stat_activity` samples
   (waiting, idle in transaction), lock waits, `seq_scan` against `idx_scan` on big tables, deadlocks.
@@ -117,7 +129,8 @@ Every table states the profile, the number of tenants, the `--rps` asked and ach
 ran.
 
 1. Run summary (profile, duration, total requests, RPS, error %, thresholds)
-2. Top 20 endpoints by p95, with count, RPS, p50, p95, p99, error %
+2. Top 20 endpoints by total time (count x mean), with count, RPS, p50, p95, p99, error %, and
+   which of them are polls
 3. Status codes, per role and per tenant
 4. 429s per tenant address
 5. Database: top slow queries (normalised SQL, calls, mean, total, rows/call), N+1 routes, pool peak,

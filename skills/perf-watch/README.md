@@ -21,7 +21,8 @@ In Cursor, Codex or Trae, name it in the message: `@perf watch the database and 
 The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
 
 ```bash
-psql -c "SELECT pg_stat_statements_reset();"   # at t0, on the scratch database
+# at t0, this database's statistics only (no arguments would reset every database on the server)
+psql -d scratch -c "SELECT pg_stat_statements_reset(0, (SELECT oid FROM pg_database WHERE datname = current_database()), 0);"
 ```
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).

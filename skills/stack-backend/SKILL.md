@@ -78,6 +78,32 @@ A check in Python ("does it already exist?") is not a guard when two requests ar
 unique constraint or a row lock (`SELECT ... FOR UPDATE`) is. See the harden skill for how to make
 two requests really race in a test.
 
+Work queued to run after the commit (publish an event, invalidate a cache) is dropped when the
+request's transaction rolls back, but not when only a savepoint inside it does. In SQLAlchemy,
+`after_rollback` can fire for a savepoint's rollback too; clear such a buffer in
+`after_soft_rollback` only when the rolled-back transaction is the outer one
+(`not previous_transaction.nested`), and test a handler that catches an error inside
+`begin_nested()` and then commits.
+
+## Calling outside services
+
+Applies to any call to a service the database does not control: push, SMS, email, payments,
+another team's API.
+
+- **Never hold a database connection or transaction across the call.** A slow provider then holds
+  pool connections and row locks for seconds, and the pool runs dry under load. Claim the work and
+  commit (a row moved to `sending`), make the call with no transaction open, then record the
+  outcome in a second short transaction. A job recovers rows left in the claimed state past a
+  timeout, since the process can die between the two.
+- **Sort failures by whether the provider may already have acted** before adding retries. A
+  refused connection or a 4xx before the request was read is safe to retry; a read timeout, a
+  dropped connection after sending, or an "accepted, then failed" answer may have sent the message
+  or taken the money. Retry those only with the provider's idempotency key, or mark them for a
+  person or a status check, never automatically.
+- Tests: a stub provider that sleeps shows whether a connection is held during the call (check the
+  pool's checked-out count from inside the stub); a stub that times out after accepting shows no
+  second send.
+
 ## Permissions
 
 Keep one catalogue of permissions and which roles hold them. A database that already exists does
@@ -112,6 +138,10 @@ inserts it idempotently (`INSERT ... ON CONFLICT DO NOTHING`).
   revision ids at 32 characters or fewer, with a test that loads every file in the versions folder
   and asserts `len(revision) <= 32` (skip it if the project widened the column), and write
   `CONCURRENTLY` steps with `IF [NOT] EXISTS` so a re-run recovers.
+- When several processes may run migrations at start-up and take an advisory lock to go one at a
+  time, do not wait in `pg_advisory_lock`: the waiting session's snapshot is one that
+  `CREATE INDEX CONCURRENTLY` in the lock holder must wait out, so the two wait on each other.
+  Poll `pg_try_advisory_lock` with a short sleep, outside any transaction.
 - An embedded database (SQLite in a file the app owns) gets a copy before a migration that touches
   data: `VACUUM INTO` a backup, then migrate. See `references/node.md` for the Node details,
   including why a synchronous subprocess or file read must never run on a request path.
@@ -137,6 +167,13 @@ The database is the source of truth. Two kinds of helper: ones that raise on a c
 one-time codes and anything that must fail visibly) and safe ones that never raise and back off
 (for read caches). Delete by pattern with `SCAN`, never `KEYS`. Version cache keys
 (`proj:v1:*`) and put the tenant (or user, when there are several) in every key; invalidate on writes.
+
+- Redis pub/sub ignores the database number: a client on DB 3 hears what a client on DB 5
+  publishes. Put the environment, and the DB number when tests share a server, in channel names.
+- A stream (server-sent events, a WebSocket) that a browser opens without its token often comes
+  through a short-lived ticket. Rate-limit and authorize the ticket's issue, make each ticket
+  single-use and short-lived, and do not rate-limit the stream request by address, where many
+  people behind one network share a budget.
 
 ## Time
 
@@ -216,6 +253,12 @@ uv run alembic upgrade head
 
   The symptom: `pg_database_datname_index` duplicates or `database ... does not exist`, in
   migration tests, only under `-n`.
+- Isolate the cache the same way: lease each test process its own Redis DB number (or key prefix),
+  per worker and per worktree. Suites sharing one DB flush each other's keys, and the failures look
+  like unrelated flakes that cluster when several suites run at once.
+- A Postgres container keeps Docker's 64 MB `/dev/shm` unless the compose file sets `shm_size`;
+  several suites in parallel can crash it into recovery. `docker compose restart` does not apply a
+  compose change; `docker compose up -d` recreates the container with it.
 - A run that crosses midnight (in UTC or in the time zone "today" uses) can fail many
   date-dependent tests at once. Before blaming the change, re-run only the failing files, and the
   same tests on a clean checkout of the base branch; failures that also happen there, or vanish on
