@@ -40,6 +40,13 @@ worse (memory, error rate, accessibility checks). Tell the agent to keep going u
 passes and to report the measured number at each step, not a feeling of progress. A run that stops
 after a 10 to 20% gain was told "improve", not "reach".
 
+When the number is "these named tests pass", score them from a report, not from the command line:
+pytest given a node id that does not exist yet (a test the agent has still to write) stops with
+"not found" (exit 4) and runs none of them, so every target counts as failing. Run the files,
+write `--junitxml`, and match test names in it. Under pytest-xdist, the junit `classname` can lose
+the module for tests outside the rootdir, so match its trailing class and the test name rather
+than the whole dotted path.
+
 ## 3. Start autonomy on low-risk work
 
 In a new repository or with a new agent setup, prove the loop on work no user sees, such as a test purge:

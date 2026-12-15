@@ -97,6 +97,15 @@ checkout's code), and, if `redis = true`, a Redis of its own in Docker. Test dat
 after the worktree folder so two worktrees never drop each other's tables, and shorten every one,
 scratch databases included, to the database's limit with the worker kept last (stack-backend).
 
+**Disk.** Every worktree builds its own artifacts, and some are large: a Rust crate's `target/` is
+often several gigabytes, so ten agents can fill a disk mid-wave and fail in ways that look like
+their own bugs. Check free space before starting each agent (`df -h .`) against one worktree's
+build size times the wave, and delete a task's build output (`cargo clean`, `rm -rf target`) once
+it has landed or been abandoned. Do not point every worktree at one `CARGO_TARGET_DIR` to save
+space: cargo locks the folder ("Blocking waiting for file lock on build directory"), so the
+agents' builds run one at a time. To share compiled dependencies, set `RUSTC_WRAPPER=sccache`
+instead; crates from the registry are cached across worktrees, each keeping its own `target/`.
+
 A linked `node_modules` also breaks a Vite dev server in the worktree: the link resolves outside
 the worktree root, so Vite answers 403 for assets such as fonts ("outside of Vite serving allow
 list") and browser checks fail on errors the change did not cause. Install instead; if a link must

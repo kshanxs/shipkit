@@ -23,6 +23,15 @@ say so, and the kits skip it. For a single-user or multi-user server, a bounded 
   (email, SMS, payments) in mock mode. Never copy secrets out of `.env` files into reports.
 - Run outputs (`sim-out/`) are not committed. A fix happens only when the user asks.
 - Never drop or clean a database you did not create.
+- **Never start an app server on a database you must not change.** Many servers migrate the
+  database at start-up when it is behind the code; one pointed at a shared or kept simulation
+  database (a template, another run's data) migrates it, and an interrupted
+  `CREATE INDEX CONCURRENTLY` leaves an `INVALID` index behind. Before starting a server for a run
+  or a measurement, compare the database's migration version (`alembic current`, the migrations
+  table) with the code's head, and turn off a migrate-on-start switch where the server has one. If
+  they differ, or the database is shared or kept, run on a copy (`CREATE DATABASE run TEMPLATE
+  seeded`) after checking free disk (`df -h` against `pg_database_size`). A read-only script may
+  read a protected database; a server may not.
 
 ## The scenario
 
@@ -53,6 +62,15 @@ everything about the product, so the driver holds none of it:
 Point it at your app: change `base_url`, mint tokens on the test stack and use `auth.mode = "env"`
 or `tokens_file`, list your routes as `[[requests]]`, and weight them in profiles from what your
 analytics say people do.
+
+**Read the clients for polling before writing the mix.** What people do is often a small share of
+the steady traffic: every open tab asking a status, unread-count or notification endpoint every
+few seconds can be most of the API's CPU. Grep the web and mobile clients (`refetchInterval`,
+`setInterval`, `staleTime: 0`, `refetchOnWindowFocus`, timers around `fetch`) and add each poll as
+a `[[requests]]` entry at open tabs x (60 / interval seconds) requests a minute. The number of open
+tabs is a guess until request logs exist; say so in the report. Also build each request the way the
+client does, encoding included: a driver that writes `:` as `%3A` where the client sends `:` can
+send every request down a slower path (a cache miss, a fallback route) and measure the wrong code.
 
 ## How latency is judged
 
@@ -129,6 +147,10 @@ Lessons that make a run measure the API instead of the harness:
   (`pg_terminate_backend`) or restart the app before the next run.
 - **Read CPU from `top`, not `ps`.** `ps -o %cpu` is the average since the process started; take
   live per-process CPU from `top -b -d 10` or `pidstat`.
+- **Measure on a quiet machine.** Builds, test suites or other agents on the same host move p95 by
+  more than most changes do. Wait until the load average is under a threshold (for example a
+  quarter of the cores) before each run, note it in the summary, and compare medians of several
+  runs, not one run against one.
 
 Output: `sim-out/<time>-<profile>/requests.csv` (time, request, status, ms, queued ms, tenant, code,
 scheduled time) and `summary.md` (felt and server percentiles, per request kind slowest p95 first,
