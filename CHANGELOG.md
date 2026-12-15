@@ -46,6 +46,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 - switchboard: `kit.py` (plan, auto, facts, members) and `kits.toml`; a named kit or the autopilot comes alone from the router (2026-11-11)
 - install.sh: `--skills kit-break` (or any kit, or autopilot) also installs the skills it runs and the ones they hand work to (2026-11-11)
 - `isolation_sweep.py --base-url` points a sweep, and an OpenAPI URL on the same server, at another address (2026-11-11)
+- stack-cli: a dry run also saves none of the tool's own state, which a later real run would read as decisions; a poll of a job elsewhere that runs out of time reports "still running" and never falls into the success path (2026-12-15)
 
 ### Changed
 
