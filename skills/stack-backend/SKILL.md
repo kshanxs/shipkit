@@ -85,6 +85,25 @@ request's transaction rolls back, but not when only a savepoint inside it does. 
 (`not previous_transaction.nested`), and test a handler that catches an error inside
 `begin_nested()` and then commits.
 
+A savepoint only catches a conflict raised inside it. SQLAlchemy's `begin_nested()` first flushes
+every pending change, so a unique conflict on a row changed before the block is raised outside
+the savepoint and aborts the outer transaction (Postgres then refuses every further statement),
+and the handler can no longer load the winning row to answer 409. Enter the savepoint before you
+change the row, flush inside it, and catch `IntegrityError` around the block:
+
+```python
+try:
+    with session.begin_nested():
+        item.slug = new_slug
+        session.flush()
+except IntegrityError:
+    winner = session.scalar(select(Item).where(Item.slug == new_slug))  # still works
+    raise Conflict(winner.id)
+```
+
+Test it with two separate sessions taking the same unique value: the loser gets the conflict
+answer and can still query the winner's row in its outer transaction.
+
 ## Calling outside services
 
 Applies to any call to a service the database does not control: push, SMS, email, payments,

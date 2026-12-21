@@ -222,7 +222,9 @@ class Naming(Repo):
 
     def test_keeps_dated_files_in_plans(self) -> None:
         self.write("docs/features/2026-10-06-beta-notes.md", f"# Notes\n\n{STATUS}\n")
-        self.assertIn("dated files belong in docs/plans/", "\n".join(self.errors()["naming"]))
+        problems = "\n".join(self.errors()["naming"])
+        self.assertIn("dated files belong in docs/plans/", problems)
+        self.assertIn("point the tool that writes plans at docs/plans/", problems)
 
     def test_rejects_an_uppercase_folder(self) -> None:
         self.write("docs/Guides/intro.md", "# Intro\n")

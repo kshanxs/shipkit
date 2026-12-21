@@ -308,7 +308,10 @@ def check_naming(cfg: dict) -> list[str]:
             in_plans = here == plans
             if DATED.match(name):
                 if not in_plans:
-                    problems.append(f"{rel(path)}: dated files belong in {cfg['plans_dir']}/")
+                    problems.append(
+                        f"{rel(path)}: dated files belong in {cfg['plans_dir']}/; move it there and point "
+                        f"the tool that writes plans at {cfg['plans_dir']}/, or it writes the next one here too"
+                    )
             elif in_plans:
                 if not NAMES["lower"].match(name):
                     problems.append(f"{rel(path)}: use YYYY-MM-DD-kebab-title.md in {cfg['plans_dir']}/")
