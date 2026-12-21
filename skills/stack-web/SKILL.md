@@ -52,6 +52,11 @@ other; shared code goes in a package, and a boundary check in CI holds it.
   answer.
 - A loader starts a request and never waits for it; the page's hook uses the same query options,
   or the request is made twice.
+- Split pages into their own chunks (`React.lazy` per route) when the entry chunk is large, and
+  prefetch the other route chunks in `requestIdleCallback` once the app is ready, so navigation
+  stays instant without growing the entry. Browser checks then wait for the destination element
+  (`await expect(page.getByRole("heading", ...)).toBeVisible()`), never a fixed
+  `waitForTimeout`, which fails in dev while a chunk loads.
 
 ## State
 
@@ -63,6 +68,11 @@ other; shared code goes in a package, and a boundary check in CI holds it.
 - Invalidate the affected keys after every mutation.
 - Data that must survive offline goes in IndexedDB (Dexie), not in the query cache, and is wiped
   on sign-out.
+- A value many components read on a timer (a shared clock, "now" for countdowns) lives in one
+  module-level store read with `useSyncExternalStore`. Create `subscribe` and `getSnapshot` once
+  per store, never inline: a new `subscribe` each render makes React resubscribe every render, and
+  if subscribing also updates the stored value the snapshot changes each time and React throws
+  "Maximum update depth exceeded". `subscribe` never changes the snapshot.
 - Forms: one schema (zod) with a form library (React Hook Form); no hand-rolled form state.
 - Sign-in: the identity provider owns the session; a store may read the user, never decide it.
 
@@ -110,6 +120,15 @@ Tailwind's preflight resets `list-style` on `ul` and `ol`, so a component that r
 defaults (a markdown renderer, rich text, a docs viewer) shows lists with no bullets or numbers.
 Restore them on the renderer's wrapper (`[&_ul]:list-disc [&_ol]:list-decimal`, with padding), and
 assert the computed `listStyleType` of a rendered list item in the browser check.
+
+## Charts
+
+- Pick the time range from the signal's period. A value that resets on a short cycle (a quota
+  window of a few hours, a rate-limit counter) drawn raw over days is a sawtooth that hides every
+  other series. Over a long range draw it as its peak per day (bars) under the slow series' line,
+  and offer a short range where the raw line is readable.
+- Round the chart's "now" down to the sampling step, so a countdown that ticks every few seconds
+  does not redraw every chart on the page.
 
 ## Dependencies
 
@@ -194,6 +213,15 @@ typecheck, test, lint (compare with the baseline count), build. Tests run in a D
 has no formatter configured, do not run one: it would rewrite every file. Run Vite+ through the
 project's script or `node_modules/.bin/vp`: `npx vp` without the local install fetches an unrelated
 npm package named `vp`.
+
+**DOM tests that fail in storage setup.** Recent Node versions ship their own Web Storage, and a
+global `localStorage` from the runtime can shadow the one happy-dom or jsdom provides (the runner
+may warn that `localStorage` needs a storage file). When several unrelated tests fail while setting
+up storage, check the Node version and where the global comes from before changing how the app
+stores state: run the failing files once with `NODE_OPTIONS=--no-experimental-webstorage` (when
+that Node accepts the flag) and compare. If they pass, set the flag for the test command only, in
+its script or the test config, never globally, and keep the comparison in mind so it does not
+hide a real bug in the app's storage code.
 
 **Checking in a real browser on a Linux server.** A headless Chromium on a fresh server often fails
 to start with `error while loading shared libraries`. Run `ldd <chromium binary> | grep "not found"`

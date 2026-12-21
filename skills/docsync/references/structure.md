@@ -20,7 +20,7 @@ docs/
   deployment/              Hosting, environments, runbooks
   features/                One spec per feature
   roles/                   One page per role, and the data map
-  plans/                   Dated plans and design notes (YYYY-MM-DD-title.md)
+  plans/                   Dated plans and design notes (YYYY-MM-DD-title.md), from every tool
   testing/                 Bug register, attack log, test matrix
 <package>/README.md        Setup, scripts, tests and package-level notes only
 <package>/CHANGELOG.md     Every code change in that package
@@ -37,6 +37,12 @@ table or price found in a package moves to `docs/` and is replaced by a link.
 | Plan or design note | `YYYY-MM-DD-kebab-title.md`, in `docs/plans/` only | `2026-10-01-search-plan.md` |
 | Folder index | `README.md` | `docs/features/README.md` |
 | Folder | lowercase, words joined by `-` or `_` | `admin_console/` |
+
+Plan-writing tools and agent skills often save to a folder of their own under `docs/` (such as
+`docs/<tool>/plans/`), which fails the naming check. Move the plan to `docs/plans/` and set the
+tool's output folder to `docs/plans/` (in its settings or the project's agent instructions), or
+the next plan fails again. When every plan comes from one tool that cannot be redirected, set
+`plans_dir` to its folder instead.
 
 Name a file for its subject, not for the moment it was written: no `new_`, `final_`, `v2`. Do not
 create `task.md`, `TODO.md` or `notes.md` in a package.
