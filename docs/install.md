@@ -1,78 +1,63 @@
 # Install
 
-Requirements: `bash` and Python 3.11+ (`tomllib`). Node, `uv`, Docker, or Expo are only needed for
-projects that use them. Linux and macOS are supported.
-
-## Choose an install mode
-
-| Mode | Best for | Updates |
-|---|---|---|
-| Per project (`./shipkit/install.sh <dir>`) | Pinning skills inside one repo or sharing with a team | Re-run the installer |
-| Global (`./shipkit/install.sh --global`) | Using shipkit across all your repos via symlinks | `git pull` in the shipkit clone |
-| Manual | Custom agent layouts or cherry-picking files | Copy updated folders |
+You need `bash` and Python 3.11 or later. shipkit runs on Linux and macOS. Node, `uv`, Docker and
+Expo are needed only by projects that use them.
 
 ## Into one project
 
+Use this to pin the skills in one repository or share them with a team.
+
 ```bash
 git clone https://github.com/kshanxs/shipkit
-./shipkit/install.sh path/to/your-project            # all layouts: .claude, .agents, and .trae
-./shipkit/install.sh path/to/your-project --claude   # Claude Code only (skills + slash commands)
-./shipkit/install.sh path/to/your-project --agents   # Cursor / Codex only (skills + AGENTS.md table)
+./shipkit/install.sh path/to/your-project            # .claude, .agents and .trae
+./shipkit/install.sh path/to/your-project --claude   # Claude Code only
+./shipkit/install.sh path/to/your-project --agents   # Cursor and Codex only
 ./shipkit/install.sh path/to/your-project --trae     # Trae only
-./shipkit/install.sh path/to/your-project --all --link --hooks
 ```
 
-```mermaid
-flowchart LR
-    inst["install.sh"] --> claude[".claude/skills/<br/>+ .claude/commands/"]
-    inst --> agents[".agents/skills/<br/>+ AGENTS.md table"]
-    inst --> trae[".trae/skills/"]
-    inst --> toml["shipkit.toml<br/><i>detected from project,<br/>only if missing</i>"]
-    inst -. "--hooks" .-> settings[".claude/settings.json<br/>router + docsync stop hook"]
-    inst --> check{"every skill and<br/>command resolves?"}
-    check -- yes --> ok(["installed"])
-    check -- no --> fail(["stops with the fix"])
-```
+The installer copies each skill without its tests, adds the slash commands and the `AGENTS.md`
+table, and writes `shipkit.toml` when the project has none. It then checks that every skill and
+command resolves, and stops with the fix when one does not. Re-run it to update.
 
 | Option | What it does |
 |---|---|
-| `--skills a,b` | Install only these skills (`switchboard` and `profile` are always included; kits pull in their members) |
-| `--link` | With `--agents`, symlink `.claude` and `.trae` to `.agents/skills` (one copy to update) |
-| `--hooks` | Add the router (`UserPromptSubmit`) and `docsync` stop hook to `.claude/settings.json` |
-| `--force` | Replace a skill folder shipkit did not install (otherwise it is skipped) |
-| `--no-config` | Skip creating `shipkit.toml` |
-| `--preset saas` | Write the generic multi-tenant SaaS preset instead of detecting the project |
-| `--dry-run` | Show what would change without modifying files |
+| `--skills a,b` | Install only these skills. `switchboard` and `profile` are always included, and a kit brings its members. |
+| `--link` | With `--agents`, link `.claude` and `.trae` to `.agents/skills`, so there is one copy. |
+| `--hooks` | Add the router and the `docsync` stop hook to `.claude/settings.json`. |
+| `--force` | Replace a skill folder that shipkit did not install. |
+| `--no-config` | Do not create `shipkit.toml`. |
+| `--preset saas` | Write the multi-tenant SaaS preset instead of detecting the project. |
+| `--dry-run` | Show the changes without making them. |
 
-The installer copies each skill without its `tests/` folder, writes `shipkit.toml` if absent, sets
-up slash commands and the `AGENTS.md` table, and finishes by checking that every skill and command
-resolves.
-
-Next, ask your agent for `/profile` (or `@profile`): it checks detected values against the code
-and asks only what the code cannot determine. Re-run `install.sh` at any time to update.
+Then ask your agent for `/profile`. It checks each detected value against the code and asks only
+what the code cannot answer.
 
 ## Once for every project
 
 ```bash
-./shipkit/install.sh --global --hooks                  # link skills and commands for this user
-python3 shipkit/skills/switchboard/scripts/doctor.py   # check what is installed or missing
+./shipkit/install.sh --global --hooks
+python3 shipkit/skills/switchboard/scripts/doctor.py
 ```
 
-| Global option | What it does |
-|---|---|
-| `--claude` | Install links into `~/.claude` (auto-detected when it exists) |
-| `--codex` | Install links into `~/.codex` (auto-detected when it exists) |
-| `--hooks` | Register hooks (hooks act only inside projects that contain a `shipkit.toml`) |
-| `--dry-run` | Preview changes without writing |
-| `--uninstall` | Remove links created by `--global` |
+The skills are symlinked into `~/.claude` and `~/.codex`, so `git pull` in the clone updates every
+project. Skills you wrote yourself are never overwritten. Hooks act only in projects that have a
+`shipkit.toml`.
 
-Skills are symlinked, so `git pull` updates every project at once. Existing skills you wrote
-yourself are never overwritten. Run `doctor.py --json` for machine-readable diagnostics.
+| Option | What it does |
+|---|---|
+| `--claude` | Link into `~/.claude`. On by default when it exists. |
+| `--codex` | Link into `~/.codex`. On by default when it exists. |
+| `--hooks` | Register the hooks. |
+| `--dry-run` | Show the changes without making them. |
+| `--uninstall` | Remove the links that `--global` made. |
+
+`doctor.py` lists what is installed and what is missing. Add `--json` for machine-readable output.
 
 ## By hand
 
-Copy `skills/<name>/` into `<project>/.claude/skills/` (or `.agents/skills/`, `.trae/skills/`),
-copy `skills/switchboard/commands/*.md` into `<project>/.claude/commands/`, and run:
+1. Copy `skills/<name>/` into `<project>/.claude/skills/`, `.agents/skills/` or `.trae/skills/`.
+2. Copy `skills/switchboard/commands/*.md` into `<project>/.claude/commands/`.
+3. Write the profile:
 
 ```bash
 python3 <project>/.claude/skills/switchboard/scripts/project.py write
