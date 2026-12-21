@@ -25,3 +25,5 @@ In Claude Code:
 ```
 
 In Cursor, Codex or Trae, say "catch me up" or write `@ketchup`.
+
+The full instructions the agent follows are in [SKILL.md](SKILL.md).

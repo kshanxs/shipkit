@@ -17,3 +17,5 @@ In Claude Code:
 ```
 
 In Cursor, Codex or Trae, name it in the message: `@cli add a --dry-run flag to the installer`.
+
+The full instructions the agent follows are in [SKILL.md](SKILL.md).
