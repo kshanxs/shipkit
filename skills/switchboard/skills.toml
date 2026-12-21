@@ -113,6 +113,14 @@ triggers = [
 ]
 paths = [".fanout/**"]
 
+[crucible]
+short = ["crucible"]
+summary = "Opt-in multi-agent Build and Verify: evals first, parallel builders, a separate verifier and judge, retries, lessons as rules"
+triggers = [
+  '\bcrucible\b|\bbuild and verify\b|\bmulti-agent (build|workflow|run)\b',
+]
+paths = [".crucible/**"]
+
 # ── Break & Test ──────────────────────────────────────────────────────────────
 
 [harden]

@@ -13,6 +13,7 @@ submit` or `/break full`. In agents without slash commands, write `@<short>` in 
 | `/seed` seedbed | `/ship` `/ready` ship-check | `/sb` `/route` switchboard |
 | `/fanout` `/par` fanout | `/ui` ui-sweep | `/profile` `/configure` profile |
 | `/docker` `/container` stack-container | | |
+| `/crucible` crucible (opt-in, never started by the autopilot) | | |
 
 | Agents |
 |---|
