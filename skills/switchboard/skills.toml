@@ -239,6 +239,14 @@ triggers = [
 ]
 paths = ["HANDOFF.md"]
 
+[ketchup]
+short = ["ketchup", "catchup"]
+summary = "Catch up on a thread or branch: what changed, whether it is still needed, each call with a pick; drop or continue only after a yes"
+triggers = [
+  '\bketchup\b|\bcatch(es)? (me )?up\b|\bcatch-up\b',
+  '\bwhat did i miss\b|\bwhat changed while i was (away|gone|out)\b',
+]
+
 [switchboard]
 short = ["sb", "route"]
 summary = "The router: which skill fits a request, the slash commands, and keeping them in step with the installed skills"

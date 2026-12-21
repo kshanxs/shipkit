@@ -252,7 +252,7 @@ class Wiring(unittest.TestCase):
         for name in ("kit-build", "kit-break", "kit-flow", "stack-backend", "harden", "docsync"):
             self.assertIn(name, feature)
         # every skill is a kit step, except the router, the autopilot and the ones picked only when asked
-        on_request = {"autopilot", "switchboard", "shipkit-feedback", "agent-sandbox", "moonshot", "crucible"}
+        on_request = {"autopilot", "switchboard", "shipkit-feedback", "agent-sandbox", "moonshot", "crucible", "ketchup"}
         self.assertEqual(set(kit.members("autopilot")) | on_request, set(route.load()))
         self.assertEqual(kit.members("docsync"), [])
 

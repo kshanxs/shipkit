@@ -87,6 +87,7 @@ repository and runs what fits right now, and tells you what cannot run yet and w
 | [feature-map](skills/feature-map/) | `/fmap` | What is built, by feature and tier |
 | [open-loops](skills/open-loops/) | `/loops` | Open questions, anchored to the code |
 | [handoff](skills/handoff/) | `/handoff` | Memory between agent sessions |
+| [ketchup](skills/ketchup/) | `/ketchup` | Catch up on a thread: what changed, is it still needed, your calls |
 | [shipkit-feedback](skills/shipkit-feedback/) | `/skillfix` | Turn a lesson into a shipkit improvement |
 | [switchboard](skills/switchboard/) | `/sb` | Routes each request to the right skills |
 | [profile](skills/profile/) | `/profile` | Detects what the project is and writes `shipkit.toml` |
