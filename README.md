@@ -58,6 +58,7 @@ repository and runs what fits right now, and tells you what cannot run yet and w
 | [wire-api](skills/wire-api/) | `/wire` | Wire a screen to an endpoint without drift |
 | [seedbed](skills/seedbed/) | `/seed` | Idempotent seed data for every feature |
 | [fanout](skills/fanout/) | `/fanout` | Several agents in parallel worktrees, landed one at a time |
+| [crucible](skills/crucible/) | `/crucible` | Opt-in multi-agent build and verify: evals first, a separate verifier and judge, retries, lessons as rules |
 
 ### Break & Test
 
