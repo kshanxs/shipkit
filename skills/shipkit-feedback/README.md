@@ -41,3 +41,5 @@ In Claude Code:
 ```
 
 In Cursor, Codex or Trae, name it in the message: `@skillfix the backend skill missed JSON null in nullable columns`.
+
+The full instructions the agent follows are in [SKILL.md](SKILL.md).

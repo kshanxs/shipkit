@@ -17,3 +17,5 @@ In Claude Code:
 ```
 
 In Cursor, Codex or Trae, name it in the message: `@moonshot cut the dashboard's first-load payload below 300 KB`.
+
+The full instructions the agent follows are in [SKILL.md](SKILL.md).

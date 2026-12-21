@@ -17,3 +17,5 @@ In Claude Code:
 ```
 
 In Cursor, Codex or Trae, name it in the message: `@docker shrink the API image and make it stop cleanly`.
+
+The full instructions the agent follows are in [SKILL.md](SKILL.md).

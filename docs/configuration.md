@@ -1,13 +1,14 @@
 # Configuration
 
-One file, `shipkit.toml`, at the project root. The installer writes it from what the project is
-(`project.py write`), and `/profile` checks every guess against the code. See
-[every table, as the multi-tenant SaaS preset](../shipkit.example.toml).
+One file, `shipkit.toml`, at the project root configures every skill. The installer creates it
+automatically by detecting your repository (`project.py write`), and `/profile` verifies each
+guess against the code. See [shipkit.example.toml](../shipkit.example.toml) for a complete
+multi-tenant SaaS preset.
 
 ## The project profile
 
-The `[project]` table is the profile every skill runs by. A value set there wins; a value left out
-is detected; nothing undetected is assumed.
+The `[project]` table controls which checks, kit steps, and skill sections apply. Any value set
+explicitly wins; any value omitted is detected from the repository; nothing undetected is assumed.
 
 | Key | Values |
 |---|---|
@@ -19,31 +20,52 @@ is detected; nothing undetected is assumed.
 | `surfaces` | any of `api`, `web`, `native`, `desktop`, `cli`, `shell`, `container`, `library` |
 | `offline` | `true`, `false` |
 
-So a self-hosted tool never gets billing checks, a library never gets a many-tenant load test, and a
-multi-tenant SaaS with payments gets all of it. Kit steps (`needs` in kits.toml), ship-check items
-(`requires`) and skill sections marked **[money]**, **[multi-tenant]**, **[plans]** or
-**[self-hosted]** apply only when the profile has the trait.
+With this profile, a self-hosted tool skips billing checks, a library skips multi-tenant load
+testing, and a SaaS with payments gets the full suite. Kit steps (`needs` in `kits.toml`, which
+also accepts negation such as `!money`), `ship-check` items (`requires`), and skill sections tagged
+**[money]**, **[multi-tenant]**, **[plans]**, or **[self-hosted]** apply only when the profile
+matches.
 
 ```bash
-python3 <skills>/switchboard/scripts/project.py show        # print the profile
-python3 <skills>/switchboard/scripts/project.py has money   # yes or no
+python3 <skills>/switchboard/scripts/project.py show        # print the active profile
+python3 <skills>/switchboard/scripts/project.py has money   # exit 0 (yes) or 1 (no)
+python3 <skills>/switchboard/scripts/project.py detect      # show detection evidence
 ```
 
-## Other tables and files
+## Tables and per-skill files
 
 ```mermaid
 flowchart LR
     toml["shipkit.toml"] --> proj["[project]<br/>kind, tenancy, money, plans"]
-    toml --> stack["[stack]<br/>api, web and native dirs"]
+    toml --> stack["[stack]<br/>api, web, native dirs"]
     toml --> docsync["[docsync]<br/>docs, packages, registers"]
     toml --> hardent["[harden]<br/>matrix and axes"]
     toml --> loopst["[open_loops]<br/>register"]
-    toml --> more["one table per skill<br/>missing table = defaults"]
+    toml --> more["other skill tables<br/>missing = defaults"]
     seedt["seedbed.toml"] --> seedbed["seedbed"]
     loadt["load-scenario.toml"] --> loadsim["load-sim"]
     shipt["ship-check.toml"] --> shipc["ship-check"]
 ```
 
-Three skills take their own files: `seedbed.toml` (seed modules, scenarios, personas),
-`load-scenario.toml` (traffic) and an optional `ship-check.toml` (the checklist). The first two have
-an `init` command that writes the generic example.
+| Table | Purpose |
+|---|---|
+| `[project]` | Project kind, tenancy, money, plans, auth, surfaces, offline |
+| `[stack]` | Directories for API, web, and native code |
+| `[docsync]` | Docs directory, package changelogs, tracker, registers, naming rules, stale terms |
+| `[harden]` | Test matrix and axes file paths |
+| `[open_loops]` | Open questions register path |
+| `[feature_map]` | Feature catalog, tier list, comparison export |
+| `[fanout]` | Parallel agent limit and per-worktree port assignments |
+| `[seedbed]` | Path to `seedbed.toml` |
+| `[ship_check]` | Path to optional `ship-check.toml` |
+| `[handoff]` | Handoff file path, owner label, timezone |
+| `[triage]` | Repository URL for code links and timezone |
+
+Every table is optional: omitting a table falls back to defaults, and checks for files that do not
+exist are skipped.
+
+Three skills keep larger structured configs in their own files:
+
+- `seedbed.toml` — seed modules, scenarios, and personas (`seedbed` ships an `init` command).
+- `load-scenario.toml` — traffic mix, thresholds, and warmup (`load-sim` ships an `init` command).
+- `ship-check.toml` — optional custom launch-readiness checklist.

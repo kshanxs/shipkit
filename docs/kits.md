@@ -1,30 +1,33 @@
 # Kits and the autopilot
 
-A kit runs one group's skills **in order**, and only the ones that fit the repository **right now**.
-Each step ends as one of three states:
+A kit runs a group's skills **in order**, executing only the steps that fit the repository
+**right now**. Every step resolves to one of three states:
 
 | State | Meaning |
 |---|---|
-| run | The step applies and runs |
-| skip | The step does not apply, and the reason is given |
-| blocked | The step applies but cannot run yet, with what to do about it |
+| `run` | The step applies and runs now |
+| `skip` | The step does not apply, with the reason printed |
+| `blocked` | The step applies but cannot run yet, with what is needed to unblock it |
 
 | Kit | Command | What it runs |
 |---|---|---|
-| kit-build | `/build` | handoff and open-loops, fanout when the work is parallel, then only the stack skills the work touches (stack-container when a Dockerfile or compose file changes), wire-api when an API and a screen both change, seedbed when the data model changes; each stack's tests gate the next step |
-| kit-break | `/break` | **quick** (default): harden the changed areas, bug-sweep the new commits, ui-sweep the changed screens when web files changed, one triage report. **full**: adds load-sim with perf-watch on the local stack. **launch**: adds ship-check |
-| kit-flow | `/flow` | End of a session: docsync, feature-map, open-loops, a handoff log row. `/flow start` reads the handoff and the open questions |
-| kit-feature | `/feature` | Build, then break (quick), then flow: a feature from request to recorded |
+| `kit-build` | `/build` | `handoff` and `open-loops`, `fanout` when work is parallel, then only the stack skills the work touches (`stack-backend`, `stack-web`, `stack-native`, `stack-cli`, `stack-container`), `wire-api` when API and screen both change, `seedbed` when the data model changes; each stack's tests gate the next step |
+| `kit-break` | `/break` | **quick** (default): `harden` on changed areas, `bug-sweep` on new commits, `ui-sweep` when web files changed, and `triage-report`. **full**: adds `load-sim` and `perf-watch` on the local stack. **launch**: adds `ship-check` |
+| `kit-flow` | `/flow` | End of session: `docsync`, `feature-map`, `open-loops`, and a `handoff` row. `/flow start` reads the handoff and open questions |
+| `kit-feature` | `/feature` | Full cycle: `build`, then `break` (quick), then `flow` |
+
+Opt-in skills (`crucible`, `agent-sandbox`, `moonshot`) and `ketchup` are never started by the
+kits or the autopilot — invoke them directly by command or name.
 
 ## The autopilot
 
-Say "run shipkit" (or `/shipkit`) and nothing else. The autopilot reads the repository, decides which
-kits and skills fit now, runs them, and says what cannot run yet and why.
+Say **"run shipkit"** (or `/shipkit`) and nothing else. The autopilot inspects the repository,
+picks the kits and skills that fit right now, runs them, and reports what is blocked and why.
 
 ```mermaid
 flowchart LR
     you(["run shipkit"]) --> auto["autopilot<br/>kit.py auto"]
-    auto --> state[("the repository now<br/>changes, commits, schema<br/>registers, local stack")]
+    auto --> state[("repository state<br/>changes, commits, schema,<br/>registers, local stack")]
     state --> auto
     auto --> now["Now"]
     auto --> ready["Ready when you want"]
@@ -39,27 +42,29 @@ flowchart LR
     end
 ```
 
-How it decides (the first rule that fits):
+Decision order (first matching rule wins):
 
-| The repository or the request says | Now |
+| What the repository or request shows | Runs now |
 |---|---|
-| a skill or kit is named | that one |
-| launching | `/break launch` |
-| a session starting, or ending | `/flow start`, or `/flow` |
-| new work ("add invoices with a list screen") | `/feature` |
-| code changed and is not proven | `/break`, `/seed` if the schema changed, then `/flow` |
-| only docs changed | `/flow` |
-| nothing changed | `/flow start` |
+| A specific skill or kit is named | That one |
+| Preparing to launch | `/break launch` |
+| Starting or ending a session | `/flow start`, or `/flow` |
+| New feature request ("add invoices with a list screen") | `/feature` |
+| Code changed and is not yet proven | `/break`, `/seed` if the schema changed, then `/flow` |
+| Only docs changed | `/flow` |
+| Nothing changed | `/flow start` |
 
-`/break full` is offered only when `load-scenario.toml` points at this machine and the stack answers;
-anywhere else it is held back with the reason. Nothing runs against production.
+`/break full` is offered only when `load-scenario.toml` points at this machine and the local stack
+responds. Nothing runs against production.
 
 ## Planning without running
 
 ```bash
-python3 skills/switchboard/scripts/kit.py auto                       # what fits now
-python3 skills/switchboard/scripts/kit.py plan break --tier full     # one kit's steps, without running them
+python3 skills/switchboard/scripts/kit.py auto                     # what fits now
+python3 skills/switchboard/scripts/kit.py plan break --tier full   # dry-run one kit's plan
 ```
+
+Example output:
 
 ```text
 kit: break (full)
@@ -76,5 +81,6 @@ kit: break (full)
                              └ one report from harden, bug-sweep
 ```
 
-Steps whose traits the project profile lacks are skipped with the reason, through `needs` in
-`skills/switchboard/kits.toml`. See [configuration](configuration.md).
+Steps whose required traits are absent from the project profile are skipped with the reason, driven
+by `needs` in [skills/switchboard/kits.toml](../skills/switchboard/kits.toml). See
+[Configuration](configuration.md).
