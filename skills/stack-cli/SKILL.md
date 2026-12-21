@@ -23,6 +23,8 @@ Find the entry points first: `bin/`, `scripts/`, `[project.scripts]`, the `bin` 
 | Least privilege | Run as the user. Ask for root only for the step that needs it, and write user files as that user |
 | Secrets stay out | Not in arguments (`ps` shows them), logs, shell history or the repository. Read them from the environment or a mode-600 file |
 | Writes are atomic | Write a temp file in the same folder, then rename. An interrupted run leaves the old file whole |
+| Shared folders hold traps | In a folder other users or apps can write (a shared downloads or upload folder, `/tmp`), a fixed file name may already be a symlink to a secret. Never open, read back or overwrite that name: create the file with `mkstemp` in the same folder and rename it over the name, which replaces a symlink instead of following it. Keep the copy you read back in a private folder |
+| Clean up only what is empty | Remove what a run left behind with `rmdir`, deepest folder first, which cannot remove a file. Never `rm -rf` or `rmtree` a folder that may hold a person's files, even when every file looks like junk (notes and photos have the same extensions). Move what is left where they will find it |
 | Preview flags fail closed | A wrapper that forwards arguments passes `--dry-run` and `--print` to the child unchanged. If it cannot tell that they arrived, it refuses to run. Its argument handling (a filter, an argv offset) is tested before the first real call |
 | Develop off the live copy | Never edit or test a tool in the checkout that a live service or timer runs from. Use a worktree |
 

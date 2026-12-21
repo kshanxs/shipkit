@@ -30,6 +30,7 @@ code inside the image (stack-backend, stack-web, stack-cli) still applies to tha
 | Exec form | `CMD ["/app/server"]`, not `CMD /app/server`. Shell form makes `/bin/sh` PID 1, which does not pass SIGTERM on, so `docker stop` waits 10 seconds and kills it; on `scratch` or distroless there is no shell and it does not start. The app itself handles SIGTERM and exits |
 | Pinned and kept moving | `FROM image:tag@sha256:...` for repeatable builds, with Dependabot or Renovate to move the digest, a scheduled rebuild even when the code has not changed, and a scan of every build (Docker Scout or Trivy). A pin with no automation freezes known vulnerabilities in place |
 | Built by CI | The published image comes from a workflow, not a laptop, and is tagged with the version and the commit |
+| Pin bots open pull requests | A scheduled job that writes a new digest straight to the default branch ships every release unreviewed, and a bump pull request opened for review loses to it. Have the job open a pull request, or pause it while a release waits for review |
 
 ## Compose files
 
