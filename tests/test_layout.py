@@ -67,6 +67,29 @@ class Layout(unittest.TestCase):
         for group in ("Build", "Break & Test", "Docs & Flow", "Kits"):
             self.assertIn(f"### {group}", readme)
 
+    def test_every_list_of_skills_gives_the_same_group_and_commands(self) -> None:
+        def rows(path: str, pattern: str) -> dict[str, tuple[str, list[str]]]:
+            out, group = {}, ""
+            for line in (REPO / path).read_text(encoding="utf-8").splitlines():
+                if match := re.match(pattern, line):
+                    found = match.groupdict()
+                    group = found["group"].strip() or group
+                    out[found["name"]] = (group, re.findall(r"`/([\w-]+)`", found["commands"]))
+            return out
+
+        readme, group = {}, ""
+        for line in (REPO / "README.md").read_text(encoding="utf-8").splitlines():
+            group = line[4:] if line.startswith("### ") else group
+            if match := re.match(r"\| \[([\w-]+)\]\(skills/", line):
+                readme[match[1]] = group
+        table = tomllib.loads((REPO / "skills/switchboard/skills.toml").read_text())
+        expected = {name: (readme[name], entry["short"]) for name, entry in table.items()}
+        self.assertEqual(rows("docs/commands.md", r"\| (?P<group>[^|]*)\| (?P<commands>.*)\| \[(?P<name>[\w-]+)\]"), expected)
+        self.assertEqual(rows("skills/switchboard/SKILL.md", r"\| (?P<group>[A-Z][^|]*) \| (?P<name>[\w-]+) \| (?P<commands>`/.*)"), expected)
+        for name, (group, short) in expected.items():
+            found = rows(f"skills/{name}/README.md", r"\*\*Group:\*\* (?P<group>.+?) · \*\*Commands?:\*\*(?P<commands>.*)(?P<name>)")
+            self.assertEqual(found.get(""), (group, short), name)
+
     def test_scripts_are_standard_library_python(self) -> None:
         allowed_third_party = set()
         for script in REPO.glob("skills/*/scripts/*.py"):

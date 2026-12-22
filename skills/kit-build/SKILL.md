@@ -38,6 +38,7 @@ Show the plan as it is. Each step is **run**, **skip** (why) or **blocked** (wha
 | fanout | the request asks for parallel work |
 | stack-backend / stack-web / stack-native | the request or the changes touch that stack (`[stack]` in shipkit.toml) |
 | stack-cli | the project has a CLI, scripts, infrastructure or a library, and the work touches them |
+| stack-container | the project ships a container image or a compose file, and the work touches it |
 | wire-api | an API and a screen are both in scope |
 | seedbed | the schema, a model or a migration changes |
 

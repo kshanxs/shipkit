@@ -10,7 +10,7 @@ fields and false-positive discipline, perf results reporting; MIT and Apache-2.0
 report goes to the user in chat (or a document if asked). Never post issues, comments or pull
 requests unless the user explicitly asks.
 
-Works with bug-sweep, load-sim, perf-watch and harden, whose shared test matrix is what the
+Works with bug-sweep, ui-sweep, load-sim, perf-watch and harden, whose shared test matrix is what the
 coverage section reports against. The repository's web address and the time zone come from
 `[triage] repo_url` and `[triage] timezone` in `shipkit.toml` (default: the `origin` remote, UTC).
 

@@ -16,12 +16,12 @@ from `.agents/skills/`. The scripts need no installs, so `python3` runs them in 
 ## How the skills hand off
 
 Every stack skill ends in `docsync`. `harden` writes the test matrix that the sweep, the load run and
-the report read.
+the report read. In T3 Code, `fanout` asks `t3-cerebro` which model each agent runs on.
 
 ```mermaid
 flowchart LR
     stacks[stack skills] --> docsync
-    fanout --> docsync
+    cerebro[t3-cerebro] --> fanout --> docsync
     harden --> docsync
     harden --> sweep[bug-sweep] --> triage[triage-report]
     harden --> load[load-sim] --> perf[perf-watch] --> triage
@@ -31,9 +31,11 @@ flowchart LR
     classDef b fill:#1d4ed8,color:#fff,stroke:#1d4ed8
     classDef t fill:#b91c1c,color:#fff,stroke:#b91c1c
     classDef f fill:#047857,color:#fff,stroke:#047857
-    class stacks,fanout b
+    classDef a fill:#6d28d9,color:#fff,stroke:#6d28d9
+    class stacks b
     class harden,sweep,load,perf,triage,ui t
     class docsync,fmap f
+    class cerebro,fanout a
 ```
 
 ## How the switchboard routes a message

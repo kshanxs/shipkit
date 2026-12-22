@@ -147,12 +147,14 @@ browser is available, look at the real page at those widths instead of reasoning
 ## 3. Checking your fix
 
 1. **Checks:** the project's typecheck, lint and tests, as stack-web runs them; no new errors.
-2. **Visual:** open the page at every breakpoint (or, with no browser, think through each one) (phone, tablet, desktop). Does the fix hold at
+2. **Visual:** open the page at every breakpoint (phone, tablet, desktop; with no browser, think through each one). Does the fix hold at
    375 px? Does it wrap sensibly at 768 px?
 3. **Keyboard:** can every interactive element be reached and activated with Tab + Enter?
 4. **Changelog:** add a line under `## [Unreleased]` (`### Fixed` or `### Added`) in the package's
    `CHANGELOG.md`.
 5. **Docsync:** run `python3 "$SK/docsync/scripts/check_docs.py" --changed` and fix what it reports.
+6. **Report:** give what you found, fixed and left open to triage-report, with a file link or a
+   screenshot for each. In `/break` it goes into that run's one report.
 
 ## 4. When you find a new UI/UX pattern
 

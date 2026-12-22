@@ -56,20 +56,30 @@ inside a failing gate, verification before any step is reported done.
 | Build | stack-backend | `/api`, `/be` |
 | Build | stack-web | `/web`, `/fe` |
 | Build | stack-native | `/native`, `/rn`, `/mobile` |
+| Build | stack-cli | `/cli`, `/shell` |
+| Build | stack-container | `/docker`, `/container` |
 | Build | wire-api | `/wire` |
 | Build | seedbed | `/seed` |
-| Build | fanout | `/fanout`, `/par` |
 | Break & Test | harden | `/harden`, `/bth` |
 | Break & Test | bug-sweep | `/sweep`, `/hunt` |
 | Break & Test | load-sim | `/load`, `/sim` |
 | Break & Test | perf-watch | `/perf`, `/mon` |
+| Break & Test | ui-sweep | `/ui` |
 | Break & Test | triage-report | `/triage`, `/report` |
 | Break & Test | ship-check | `/ship`, `/ready` |
 | Docs & Flow | docsync | `/docs`, `/ds` |
 | Docs & Flow | feature-map | `/fmap`, `/features` |
 | Docs & Flow | open-loops | `/loops`, `/oq` |
 | Docs & Flow | handoff | `/handoff` |
+| Docs & Flow | ketchup | `/ketchup`, `/catchup` |
+| Docs & Flow | shipkit-feedback | `/skillfix` |
 | Docs & Flow | switchboard | `/sb`, `/route` |
+| Docs & Flow | profile | `/profile`, `/configure` |
+| Agents | fanout | `/fanout`, `/par` |
+| Agents | agent-sandbox | `/sbx`, `/isolate` |
+| Agents | crucible | `/crucible` |
+| Agents | t3-cerebro | `/cerebro` |
+| Agents | moonshot | `/moonshot`, `/distill` |
 | Kits | kit-build | `/build` |
 | Kits | kit-break | `/break`, `/bt` |
 | Kits | kit-flow | `/flow` |

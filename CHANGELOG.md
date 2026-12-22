@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- skills that the docs said were connected now are: stack-cli and stack-container finish with docsync, ui-sweep reports through triage-report, stack-native names wire-api, kit-build lists stack-container, and the switchboard's command table covers every skill; a test keeps the groups and commands in step across the README, docs/commands.md, the skill READMEs and the router (2026-12-22)
 - fanout moved to the Agents group; in T3 Code, fanout picks each agent's model with t3-cerebro, and moonshot uses it to find another model family for a stalled run (2026-12-22)
 - README: noted that shipkit is mostly run on T3 Code and recommends using T3 Code (2026-12-22)
 - docs, skill examples, the installer's output and the bug report form name the main agents: Claude Code, Codex, Antigravity, Grok Build and Muse Code (2026-12-22)
