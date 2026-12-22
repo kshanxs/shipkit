@@ -150,10 +150,11 @@ triggers = [
 ]
 with = ["triage-report"]
 
-[ui-sweep]
-short = ["ui"]
+[suit-up]
+short = ["suit", "ui"]
 summary = "Audit and fix UI and UX bugs: layout breaks, uneven cards and gaps, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
 triggers = [
+  '\bsuit(ing)? ?up\b',
   '\bfix (the )?(\w+ ){0,3}(ui|ux|layout|interface|frontend)\b',
   '\b(ui|ux) (bug|issue|fix|broken|regression)\b',
   '\bbutton (is )?(in|out of|misplaced|wrong)\b',
@@ -334,7 +335,7 @@ triggers = [
 
 [kit-break]
 short = ["break", "bt"]
-summary = "The Break & Test group in one command: harden, bug-sweep, ui-sweep when web files changed, (full) load-sim with perf-watch, (launch) ship-check, one triage report"
+summary = "The Break & Test group in one command: harden, bug-sweep, suit-up when web files changed, (full) load-sim with perf-watch, (launch) ship-check, one triage report"
 triggers = [
   '\bbreak (and|&) test\b',
   '\b(run|do) (all|every|the whole)( of)? (the )?(break|test(ing)?) (skills|kit|group)\b',

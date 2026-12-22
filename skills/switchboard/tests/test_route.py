@@ -26,7 +26,7 @@ import route  # noqa: E402
 EXPECTED = {
     "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api", "seedbed", "fanout", "harden", "bug-sweep",
     "load-sim", "perf-watch", "triage-report", "ship-check", "docsync", "feature-map", "open-loops", "handoff", "switchboard",
-    "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "ui-sweep",
+    "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "suit-up",
     "stack-container", "agent-sandbox", "moonshot", "crucible", "ketchup", "t3-cerebro",
 }  # fmt: skip
 
@@ -62,6 +62,8 @@ class Picking(unittest.TestCase):
         self.assertIn("agent-sandbox", names("sandbox the agent so it can run in yolo mode"))
         self.assertIn("moonshot", names("make the parser 10x faster"))
         self.assertIn("moonshot", names("distill this PR into small ones"))
+        self.assertIn("suit-up", names("suit up the settings page"))
+        self.assertIn("suit-up", names("time to suit up"))
 
     def test_everyday_words_do_not_pick_the_agent_skills(self):
         for text in ("center the container div", "the sidebar component is broken", "run the tests"):

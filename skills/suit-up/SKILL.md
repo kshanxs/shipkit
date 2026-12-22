@@ -1,9 +1,9 @@
 ---
-name: ui-sweep
+name: suit-up
 description: "Audit and fix UI and UX bugs in web front ends: layout breaks (misaligned buttons, orphaned text, overflow, broken symmetry, uneven gaps between cards), responsive regressions, accessibility gaps, interactive elements that do not work, visual hierarchy errors and state that does not match. Use when the user says 'fix the UI', 'UX bug', 'layout is broken', 'button is in the wrong place', 'something looks off', 'no symmetry', 'too much space between the cards', 'audit the front end', or 'review the interface'. Follows the stack-web project profile; pairs with bug-sweep for deeper review and docsync for changelogs."
 ---
 
-# UI sweep
+# Suit Up
 
 Audit the visible interface for layout, responsive, accessibility and interaction bugs, fix the ones
 you find, and file shipkit feedback when a pattern is not yet in this skill.
@@ -173,7 +173,7 @@ browser is available, look at the real page at those widths instead of reasoning
 1. **Checks:** the project's typecheck, lint and tests, as stack-web runs them; no new errors.
 2. **Visual:** open the page at every breakpoint (phone, tablet, desktop; with no browser, think through each one). Does the fix hold at
    375 px? Does it wrap sensibly at 768 px? For a page of cards, run `scripts/layout_probe.js` in it and
-   `python3 "$SK/ui-sweep/scripts/check_layout.py"` on the result, before and after.
+   `python3 "$SK/suit-up/scripts/check_layout.py"` on the result, before and after.
 3. **Keyboard:** can every interactive element be reached and activated with Tab + Enter?
 4. **Changelog:** add a line under `## [Unreleased]` (`### Fixed` or `### Added`) in the package's
    `CHANGELOG.md`.
@@ -191,11 +191,11 @@ This skill is a living document. When you fix a bug whose root cause is not list
 
 ```bash
 F="python3 $SK/shipkit-feedback/scripts/feedback.py"
-$F draft --skill ui-sweep \
+$F draft --skill suit-up \
     --title "<the new pattern>" \
     --happened "<generic description of the symptom>" \
     --lesson "<the rule>" \
-    --change "Add the pattern to skills/ui-sweep/SKILL.md, section 2 (or the symptom to section 1)"
+    --change "Add the pattern to skills/suit-up/SKILL.md, section 2 (or the symptom to section 1)"
 ```
 
 `draft` refuses project names, private paths, secrets and skills from other packs; if it does,

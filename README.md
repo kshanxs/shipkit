@@ -68,7 +68,7 @@ These are the ones to start with. The kits run the other skills for you.
 | [autopilot](skills/autopilot/) | `/shipkit` | Say "run shipkit". It reads the repo, runs what fits now and says what it skipped and why. |
 | [kit-feature](skills/kit-feature/) | `/feature` | A feature from request to recorded: `/build`, then `/break`, then `/flow` |
 | [kit-build](skills/kit-build/) | `/build` | `handoff` and `open-loops`, then only the stack skills the work touches. A stack's failing tests stop the kit. |
-| [kit-break](skills/kit-break/) | `/break` | `quick`: harden, sweep, UI sweep, triage. `full` adds load and perf stats. `launch` adds the launch audit. |
+| [kit-break](skills/kit-break/) | `/break` | `quick`: harden, sweep, Suit Up, triage. `full` adds load and perf stats. `launch` adds the launch audit. |
 | [kit-flow](skills/kit-flow/) | `/flow` | Close a session with docs, feature map, open questions and a handoff row. `/flow start` opens the next. |
 
 ### Main skills
@@ -77,7 +77,7 @@ These are the ones to start with. The kits run the other skills for you.
 |---|---|---|
 | [profile](skills/profile/) | `/profile` | Detect what the project is (SaaS, CLI, library and more) and write `shipkit.toml`, so skills run only what fits |
 | [harden](skills/harden/) | `/harden` | Write the test first, then attack the code with hostile input, other tenants, races and replays. Every flaw becomes a failing test. |
-| [ui-sweep](skills/ui-sweep/) | `/ui` | Find and fix layout, responsive, accessibility and interaction bugs in a web front end |
+| [suit-up](skills/suit-up/) | `/suit`, `/ui` | Find and fix layout, responsive, accessibility and interaction bugs in a web front end |
 | [ship-check](skills/ship-check/) | `/ship` | Read-only launch audit against a checklist. An item counts as done only with a real file path. |
 | [docsync](skills/docsync/) | `/docs` | The docs contract: changelog, spec and tracker change with the code, enforced by `check_docs.py` and git hooks |
 | [ketchup](skills/ketchup/) | `/ketchup` | Catch up on a thread or branch: what changed, whether the work is still needed, and every call waiting on you |

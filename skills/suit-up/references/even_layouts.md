@@ -52,7 +52,7 @@ and `scripts/check_layout.py` names the holes, blank cards, odd gaps, moving spl
 Playwright, from the front end's folder:
 
 ```js
-// node walk.cjs http://localhost:5173 "$SK/ui-sweep/scripts/layout_probe.js" /dashboard /fees ... > views.json
+// node walk.cjs http://localhost:5173 "$SK/suit-up/scripts/layout_probe.js" /dashboard /fees ... > views.json
 const { chromium } = require('playwright')   // or playwright-core, whichever the project has
 const [web, probe, ...paths] = process.argv.slice(2)
 const source = require('node:fs').readFileSync(probe, 'utf8')
@@ -82,7 +82,7 @@ const source = require('node:fs').readFileSync(probe, 'utf8')
 ```
 
 ```bash
-python3 "$SK/ui-sweep/scripts/check_layout.py" views.json --gap 16
+python3 "$SK/suit-up/scripts/check_layout.py" views.json --gap 16
 ```
 
 Run it at desktop, wide and phone widths, before and after. Keep the first count: it is the proof.

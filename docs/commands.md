@@ -22,7 +22,7 @@ and let `switchboard` route it.
 | | `/sweep` | `/hunt` | [bug-sweep](../skills/bug-sweep/) |
 | | `/load` | `/sim` | [load-sim](../skills/load-sim/) |
 | | `/perf` | `/mon` | [perf-watch](../skills/perf-watch/) |
-| | `/ui` | | [ui-sweep](../skills/ui-sweep/) |
+| | `/suit` | `/ui` | [suit-up](../skills/suit-up/) |
 | | `/triage` | `/report` | [triage-report](../skills/triage-report/) |
 | | `/ship` | `/ready` | [ship-check](../skills/ship-check/) |
 | Docs & Flow | `/docs` | `/ds` | [docsync](../skills/docsync/) |

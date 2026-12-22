@@ -1,6 +1,6 @@
-# ui-sweep
+# suit-up
 
-**Group:** Break & Test · **Commands:** `/ui`
+**Group:** Break & Test · **Commands:** `/suit`, `/ui`
 
 Audits the visible interface of a web front end for layout, responsive, accessibility and interaction bugs, fixes the ones it finds, and drafts shipkit feedback when it meets a pattern the skill does not list yet. The break kit runs it after bug-sweep when web front-end files changed.
 
