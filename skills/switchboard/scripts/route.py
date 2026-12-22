@@ -119,7 +119,7 @@ def named_in(text: str, skills: dict[str, Skill]) -> list[tuple[Skill, str]]:
         if match.group(1) in handles:
             found.append((handles[match.group(1)], "@" + match.group(1)))
     start = re.match(r"\s*/([a-z][a-z0-9-]*)\b", text)
-    if start and start.group(1) in handles:
+    if start and start.group(1) in handles and not users_own(COMMANDS_DIR / f"{start.group(1)}.md"):
         found.insert(0, (handles[start.group(1)], "/" + start.group(1)))
     return found
 
@@ -222,6 +222,15 @@ def commands(skills: dict[str, Skill]) -> dict[Path, str]:
     return {COMMANDS_DIR / f"{short}.md": command_text(skill, short) for skill in skills.values() for short in skill.short}
 
 
+def generated(path: Path) -> bool:
+    return path.is_file() and GENERATED.encode() in path.read_bytes()
+
+
+def users_own(path: Path) -> bool:
+    """A command --write did not generate, a broken link included. The repository's own copies are always shipkit's."""
+    return path.parent != SKILL / "commands" and (path.exists() or path.is_symlink()) and not generated(path)
+
+
 def table(skills: dict[str, Skill]) -> str:
     rows = ["| Skill | Short | Use it for |", "|---|---|---|"]
     for skill in skills.values():
@@ -245,7 +254,7 @@ def agents_md(skills: dict[str, Skill], current: str) -> str:
 def stale_commands(expected: dict[Path, str]) -> list[Path]:
     if NO_COMMANDS or not COMMANDS_DIR.exists():
         return []
-    return [p for p in COMMANDS_DIR.glob("*.md") if p not in expected and GENERATED in p.read_text()]
+    return [p for p in COMMANDS_DIR.glob("*.md") if p not in expected and generated(p)]
 
 
 def write(skills: dict[str, Skill]) -> list[str]:
@@ -254,7 +263,10 @@ def write(skills: dict[str, Skill]) -> list[str]:
     if expected:
         COMMANDS_DIR.mkdir(parents=True, exist_ok=True)
     for path, text in expected.items():
-        if not path.exists() or path.read_text() != text:
+        if users_own(path):
+            skill = next(s for s in skills.values() if path.stem in s.short)
+            changed.append(f"kept {shown(path)}: you wrote it; for {skill.name} use @{skill.short[0]}")
+        elif not path.exists() or path.read_text() != text:
             path.write_text(text)
             changed.append(shown(path))
     for path in stale_commands(expected):
@@ -309,7 +321,7 @@ def check(skills: dict[str, Skill]) -> list[str]:
                 errors.append(f"{skill.name}: with names no skill ({other})")
     expected = commands(skills)
     for path, text in expected.items():
-        if not path.exists() or path.read_text() != text:
+        if not users_own(path) and (not path.exists() or path.read_text() != text):
             errors.append(f"{shown(path)} is stale; run route.py --write")
     for path in stale_commands(expected):
         errors.append(f"{shown(path)} names no short in skills.toml; run route.py --write")
@@ -323,14 +335,15 @@ def resolve_all(skills: dict[str, Skill]) -> tuple[list[str], bool]:
     lines, ok = [], True
     for skill in skills.values():
         path = SKILLS_DIR / skill.name / "SKILL.md"
-        probes = [f"@{skill.name} do it"] + [f"/{s} do it" for s in skill.short] + [f"@{s} do it" for s in skill.short]
+        slashes = [f"/{s} do it" for s in skill.short if not users_own(COMMANDS_DIR / f"{s}.md")]
+        probes = [f"@{skill.name} do it"] + slashes + [f"@{s} do it" for s in skill.short]
         results = []
         for probe in probes:
             picks = route(probe, skills)
             hit = bool(picks) and picks[0].skill.name == skill.name and picks[0].named
             ok &= hit
             results.append(f"{probe.split()[0]} {'ok' if hit else 'FAIL'}")
-        command = NO_COMMANDS or all((COMMANDS_DIR / f"{s}.md").exists() for s in skill.short)
+        command = NO_COMMANDS or all(p.exists() or users_own(p) for p in (COMMANDS_DIR / f"{s}.md" for s in skill.short))
         ok &= path.exists() and command
         lines.append(
             f"{skill.name:14} {'SKILL.md ok' if path.exists() else 'SKILL.md MISSING'}  "
