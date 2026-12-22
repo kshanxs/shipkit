@@ -69,7 +69,6 @@ project. In Codex, Antigravity, Grok Build or Muse Code, write `@command` instea
 | [stack-container](skills/stack-container/) | `/docker` | Dockerfiles and compose: small images, no secrets in layers, non-root, digest pins, checked by `check_dockerfile.py` |
 | [wire-api](skills/wire-api/) | `/wire` | Wire a screen to an endpoint in five steps: read the contract, share types, key queries, move the tracker row |
 | [seedbed](skills/seedbed/) | `/seed` | Idempotent seed data for every feature, dated from today with made-up people, checked against `seedbed.toml` |
-| [fanout](skills/fanout/) | `/fanout` | Run several agents at once, each in its own worktree, and land their branches one at a time |
 
 ### Break & Test
 
@@ -98,11 +97,13 @@ project. In Codex, Antigravity, Grok Build or Muse Code, write `@command` instea
 
 ### Agents
 
-The autopilot never starts these. `t3-cerebro` starts when an agent delegates work in T3 Code; the
-others only when you ask.
+`fanout` runs the agents and, in T3 Code, `t3-cerebro` picks the model for each one. `crucible` and
+`moonshot` build on both, and `agent-sandbox` can isolate any of them. `crucible`, `moonshot` and `agent-sandbox` run
+only when you ask.
 
 | Skill | Command | What it does |
 |---|---|---|
+| [fanout](skills/fanout/) | `/fanout` | Run several agents at once, each in its own worktree, and land their branches one at a time |
 | [agent-sandbox](skills/agent-sandbox/) | `/sbx` | Run coding agents without approval prompts inside Docker Sandbox microVMs, with files, keys and network locked down |
 | [crucible](skills/crucible/) | `/crucible` | Multi-agent build: evals first, parallel builders, a separate verifier and judge, three retries, each lesson kept as a rule |
 | [t3-cerebro](skills/t3-cerebro/) | `/cerebro` | Pick the provider, model and effort for each T3 Code subagent from quota, researched scores and your own results |

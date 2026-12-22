@@ -18,7 +18,6 @@ and let `switchboard` route it.
 | | `/docker` | `/container` | [stack-container](../skills/stack-container/) |
 | | `/wire` | | [wire-api](../skills/wire-api/) |
 | | `/seed` | | [seedbed](../skills/seedbed/) |
-| | `/fanout` | `/par` | [fanout](../skills/fanout/) |
 | Break & Test | `/harden` | `/bth` | [harden](../skills/harden/) |
 | | `/sweep` | `/hunt` | [bug-sweep](../skills/bug-sweep/) |
 | | `/load` | `/sim` | [load-sim](../skills/load-sim/) |
@@ -34,7 +33,9 @@ and let `switchboard` route it.
 | | `/skillfix` | | [shipkit-feedback](../skills/shipkit-feedback/) |
 | | `/sb` | `/route` | [switchboard](../skills/switchboard/) |
 | | `/profile` | `/configure` | [profile](../skills/profile/) |
-| Agents (opt-in) | `/sbx` | `/isolate` | [agent-sandbox](../skills/agent-sandbox/) |
+| Agents | `/fanout` | `/par` | [fanout](../skills/fanout/) |
+| | `/cerebro` | | [t3-cerebro](../skills/t3-cerebro/) |
+| | `/sbx` | `/isolate` | [agent-sandbox](../skills/agent-sandbox/) |
 | | `/crucible` | | [crucible](../skills/crucible/) |
 | | `/moonshot` | `/distill` | [moonshot](../skills/moonshot/) |
 | Kits | `/build` | | [kit-build](../skills/kit-build/) |

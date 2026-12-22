@@ -1,6 +1,6 @@
 # fanout
 
-**Group:** Build · **Commands:** `/fanout`, `/par`
+**Group:** Agents · **Commands:** `/fanout`, `/par`
 
 Runs several agents building features at once, each in its own git worktree, and lands their work one branch at a time: a plan with owned paths and reserved numbers, a brief per task, per-worktree ports, env files and dependencies, rebase, re-chained Alembic migrations, regenerated sections and checks at landing.
 

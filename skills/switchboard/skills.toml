@@ -101,35 +101,6 @@ triggers = [
 paths = ["**/seed*", "seedbed.toml", "docs/roles/**", "docs/data_map.md"]
 with = ["docsync"]
 
-[fanout]
-short = ["fanout", "par"]
-summary = "Several agents building features at once in git worktrees: split the work, reserve numbers, brief, land one branch at a time"
-triggers = [
-  '\bin parallel\b|\bat the same time\b|\bside by side\b',
-  '\b(several|multiple|many|two|three) (agents|subagents)\b|\bsub-?agents\b',
-  '\bworktrees?\b|\bintegration branch\b|\bfanout/[\w-]+/',
-  '\bmerge conflicts?\b',
-  '\bleftover (containers?|worktrees?|branches)\b',
-]
-paths = [".fanout/**"]
-
-[crucible]
-short = ["crucible"]
-summary = "Opt-in multi-agent Build and Verify: evals first, parallel builders, a separate verifier and judge, retries, lessons as rules"
-triggers = [
-  '\bcrucible\b|\bbuild and verify\b|\bmulti-agent (build|workflow|run)\b',
-]
-paths = [".crucible/**"]
-
-[t3-cerebro]
-short = ["cerebro"]
-summary = "T3 Code only: pick the provider, model and effort for each subagent from quota, researched scores and your own results"
-triggers = [
-  '\bcerebro\b|\bto me,? my x-?men\b',
-  '\bwhich (model|provider|agent) (should (i|we|you) use|has (the most )?quota|is best for)\b|\bcheck (the |my )?quotas?\b|\bquota first\b',
-  '\bdelegate_task\b|\b(use|spawn|run|start|launch) (\w+ ){0,3}sub-?agents?\b',
-]
-
 # ── Break & Test ──────────────────────────────────────────────────────────────
 
 [harden]
@@ -277,6 +248,35 @@ paths = ["shipkit.toml"]
 
 # ── Agents ────────────────────────────────────────────────────────────────────
 # How agents run: where (a sandbox) and how far (a moonshot). Not kit steps; picked when asked.
+
+[fanout]
+short = ["fanout", "par"]
+summary = "Several agents building features at once in git worktrees: split the work, reserve numbers, brief, land one branch at a time"
+triggers = [
+  '\bin parallel\b|\bat the same time\b|\bside by side\b',
+  '\b(several|multiple|many|two|three) (agents|subagents)\b|\bsub-?agents\b',
+  '\bworktrees?\b|\bintegration branch\b|\bfanout/[\w-]+/',
+  '\bmerge conflicts?\b',
+  '\bleftover (containers?|worktrees?|branches)\b',
+]
+paths = [".fanout/**"]
+
+[crucible]
+short = ["crucible"]
+summary = "Opt-in multi-agent Build and Verify: evals first, parallel builders, a separate verifier and judge, retries, lessons as rules"
+triggers = [
+  '\bcrucible\b|\bbuild and verify\b|\bmulti-agent (build|workflow|run)\b',
+]
+paths = [".crucible/**"]
+
+[t3-cerebro]
+short = ["cerebro"]
+summary = "T3 Code only: pick the provider, model and effort for each subagent from quota, researched scores and your own results"
+triggers = [
+  '\bcerebro\b|\bto me,? my x-?men\b',
+  '\bwhich (model|provider|agent) (should (i|we|you) use|has (the most )?quota|is best for)\b|\bcheck (the |my )?quotas?\b|\bquota first\b',
+  '\bdelegate_task\b|\b(use|spawn|run|start|launch) (\w+ ){0,3}sub-?agents?\b',
+]
 
 [agent-sandbox]
 short = ["sbx", "isolate"]
