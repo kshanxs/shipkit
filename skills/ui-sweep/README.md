@@ -4,9 +4,11 @@
 
 Audits the visible interface of a web front end for layout, responsive, accessibility and interaction bugs, fixes the ones it finds, and drafts shipkit feedback when it meets a pattern the skill does not list yet. The break kit runs it after bug-sweep when web front-end files changed.
 
+For a page of cards that looks uneven, it measures every page (`scripts/layout_probe.js` in the browser, `scripts/check_layout.py` on the result) and evens them out with [one layout](references/even_layouts.md).
+
 ## When to use it
 
-"Fix the UI", "the layout is broken", "this button is in the wrong place", "something looks off", "audit the front end".
+"Fix the UI", "the layout is broken", "this button is in the wrong place", "something looks off", "too much space between the cards", "audit the front end".
 
 ## Example
 
