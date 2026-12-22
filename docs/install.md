@@ -9,10 +9,9 @@ Use this to pin the skills in one repository or share them with a team.
 
 ```bash
 git clone https://github.com/kshanxs/shipkit
-./shipkit/install.sh path/to/your-project            # .claude, .agents and .trae
+./shipkit/install.sh path/to/your-project            # every agent
 ./shipkit/install.sh path/to/your-project --claude   # Claude Code only
-./shipkit/install.sh path/to/your-project --agents   # Cursor and Codex only
-./shipkit/install.sh path/to/your-project --trae     # Trae only
+./shipkit/install.sh path/to/your-project --agents   # Codex, Antigravity, Grok Build, Muse Code
 ```
 
 The installer copies each skill without its tests, adds the slash commands and the `AGENTS.md`
@@ -22,7 +21,7 @@ command resolves, and stops with the fix when one does not. Re-run it to update.
 | Option | What it does |
 |---|---|
 | `--skills a,b` | Install only these skills. `switchboard` and `profile` are always included, and a kit brings its members. |
-| `--link` | With `--agents`, link `.claude` and `.trae` to `.agents/skills`, so there is one copy. |
+| `--link` | With `--agents`, link the other folders to `.agents/skills`, so there is one copy. |
 | `--hooks` | Add the router and the `docsync` stop hook to `.claude/settings.json`. |
 | `--force` | Replace a skill folder that shipkit did not install. |
 | `--no-config` | Do not create `shipkit.toml`. |
@@ -55,7 +54,7 @@ project. Skills you wrote yourself are never overwritten. Hooks act only in proj
 
 ## By hand
 
-1. Copy `skills/<name>/` into `<project>/.claude/skills/`, `.agents/skills/` or `.trae/skills/`.
+1. Copy `skills/<name>/` into `<project>/.claude/skills/` or `.agents/skills/`.
 2. Copy `skills/switchboard/commands/*.md` into `<project>/.claude/commands/`.
 3. Write the profile:
 

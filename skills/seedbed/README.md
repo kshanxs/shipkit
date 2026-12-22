@@ -16,9 +16,9 @@ In Claude Code:
 /seed add seed data for invoices: one paid, one open, one overdue
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@seed add seed data for invoices: one paid, one open, one overdue`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@seed add seed data for invoices: one paid, one open, one overdue`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/seedbed/scripts/check_seeds.py --init   # writes seedbed.toml (generic SaaS)

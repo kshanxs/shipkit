@@ -16,7 +16,7 @@ In Claude Code:
 /build add invoices with a list screen
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@build add invoices with a list screen`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@build add invoices with a list screen`.
 
 See what it would run, without running anything (paths shown for a `.claude/skills` install):
 

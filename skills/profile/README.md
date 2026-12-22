@@ -25,7 +25,7 @@ In Claude Code:
 /profile
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@profile` (or `@configure`).
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@profile` (or `@configure`).
 
 The script directly (lives in `switchboard`, which is always installed, so kits, the autopilot, and
 other skills can read the profile too):

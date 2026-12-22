@@ -18,7 +18,7 @@ In Claude Code:
 /break launch
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@break prove the invoices change`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@break prove the invoices change`.
 
 See what it would run, without running anything (paths shown for a `.claude/skills` install):
 

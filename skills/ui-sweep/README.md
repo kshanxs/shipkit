@@ -16,6 +16,6 @@ In Claude Code:
 /ui the settings page header and its dialogs on a phone
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@ui the settings page header and its dialogs on a phone`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@ui the settings page header and its dialogs on a phone`.
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).

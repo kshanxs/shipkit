@@ -194,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     conf = settings()  # the allowed words come from shipkit.toml, so --help and the parser agree with the checks
     p = sub.add_parser("log", help="add one work log row, newest first")
     p.add_argument("--entry", required=True, help="a short name for the work, not 'Session 3'")
-    p.add_argument("--agent", required=True, help="the tool or person: Claude, Cursor, Codex, Manual, ...")
+    p.add_argument("--agent", required=True, help="the tool or person: Claude, Codex, Antigravity, Manual, ...")
     p.add_argument("--area", nargs="+", default=["Dev"], choices=conf["areas"], metavar="AREA",
                    help=f"one or more of: {', '.join(conf['areas'])}")
     p.add_argument("--changed", required=True, help="one to three sentences: what is different now")

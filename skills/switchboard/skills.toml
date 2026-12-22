@@ -121,6 +121,15 @@ triggers = [
 ]
 paths = [".crucible/**"]
 
+[t3-cerebro]
+short = ["cerebro"]
+summary = "T3 Code only: pick the provider, model and effort for each subagent from quota, researched scores and your own results"
+triggers = [
+  '\bcerebro\b|\bto me,? my x-?men\b',
+  '\bwhich (model|provider|agent) (should (i|we|you) use|has (the most )?quota|is best for)\b|\bcheck (the |my )?quotas?\b|\bquota first\b',
+  '\bdelegate_task\b|\b(use|spawn|run|start|launch) (\w+ ){0,3}sub-?agents?\b',
+]
+
 # ── Break & Test ──────────────────────────────────────────────────────────────
 
 [harden]

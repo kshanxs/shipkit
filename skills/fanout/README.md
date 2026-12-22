@@ -16,9 +16,9 @@ In Claude Code:
 /fanout build search and CSV export in parallel
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@fanout build search and CSV export in parallel`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@fanout build search and CSV export in parallel`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/fanout/scripts/fanout.py new 2026-11-12-search

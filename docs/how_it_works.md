@@ -10,9 +10,8 @@ Each skill is a folder under `skills/`:
 | `references/` | Longer guides the agent loads when a step needs them |
 | `tests/` | The skill's tests. The installer leaves them out. |
 
-Claude Code loads skills from `.claude/skills/`, Cursor and Codex from `.agents/skills/` through
-`AGENTS.md`, and Trae from `.trae/skills/`. The scripts need no installs, so `python3` runs them in
-any project.
+Claude Code loads skills from `.claude/skills/`. Codex, Antigravity, Grok Build and Muse Code load them
+from `.agents/skills/`. The scripts need no installs, so `python3` runs them in any project.
 
 ## How the skills hand off
 

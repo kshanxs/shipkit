@@ -1,6 +1,6 @@
 # Slash commands
 
-Write `/<command> <what to do>`. In Cursor, Codex or Trae, write `@<command>`, or describe the task
+Write `/<command> <what to do>`. In Codex, Antigravity, Grok Build or Muse Code, write `@<command>`, or describe the task
 and let `switchboard` route it.
 
 ```text

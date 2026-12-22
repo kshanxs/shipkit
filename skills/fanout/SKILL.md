@@ -11,7 +11,7 @@ orchestrator lands their work, one branch at a time**. This skill is how the orc
 those true. Everything mechanical is in one script:
 
 ```bash
-F="python3 $SK/fanout/scripts/fanout.py"     # $SK: .claude/skills, .agents/skills or .trae/skills
+F="python3 $SK/fanout/scripts/fanout.py"     # $SK: .claude/skills or .agents/skills
 $F new <run>              # plan + integration branch fanout/<run>/integration
 $F ids                    # next free migration / Q / BUG / ATK numbers, across every branch
 $F check <run>            # the plan is safe: no shared paths, no reused numbers

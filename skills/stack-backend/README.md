@@ -16,9 +16,9 @@ In Claude Code:
 /api add an endpoint that archives a project, with its isolation tests
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@api add an endpoint that archives a project, with its isolation tests`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@api add an endpoint that archives a project, with its isolation tests`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 uv run pytest -k projects -v

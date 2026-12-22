@@ -16,6 +16,6 @@ In Claude Code:
 /cli add a --dry-run flag to the installer
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@cli add a --dry-run flag to the installer`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@cli add a --dry-run flag to the installer`.
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).

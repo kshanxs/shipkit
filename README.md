@@ -15,13 +15,17 @@
 
 [Quick start](#quick-start) · [Skills](#skills) · [Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
-<sub>Claude Code · Cursor · Codex · Trae</sub>
+<sub>T3 Code (recommended) · Claude Code · Codex · Antigravity · Grok Build · Muse Code</sub>
 
 </div>
 
 Coding agents are fast, and they forget. They skip the tenant check, ship without a test and leave
-the changelog stale. shipkit gives them 26 skills, 4 kits and an autopilot that hold them to the
+the changelog stale. shipkit gives them 27 skills, 4 kits and an autopilot that hold them to the
 same rules every time. One `shipkit.toml` profile decides which rules apply to your project.
+
+> Shipkit is mostly run on **T3 Code**, and we recommend using T3 Code for the full workflow,
+> especially multi-provider subagent runs. It also works on its own in Claude Code,
+> Codex, Antigravity, Grok Build and Muse Code.
 
 ```mermaid
 flowchart LR
@@ -51,7 +55,7 @@ git clone https://github.com/kshanxs/shipkit
 
 Then tell your agent **"run shipkit"**. The autopilot reads the repository, runs the skills that fit
 now and says what it skipped and why. Run `/profile` once to check what it detected about your
-project. In Cursor, Codex or Trae, write `@command` instead of `/command`.
+project. In Codex, Antigravity, Grok Build or Muse Code, write `@command` instead of `/command`.
 [All install options](docs/install.md).
 
 ## Skills
@@ -96,12 +100,14 @@ project. In Cursor, Codex or Trae, write `@command` instead of `/command`.
 
 ### Agents
 
-Opt-in only. The autopilot never starts these.
+The autopilot never starts these. `t3-cerebro` starts when an agent delegates work in T3 Code; the
+others only when you ask.
 
 | Skill | Command | What it does |
 |---|---|---|
 | [agent-sandbox](skills/agent-sandbox/) | `/sbx` | Run coding agents without approval prompts inside Docker Sandbox microVMs, with files, keys and network locked down |
 | [crucible](skills/crucible/) | `/crucible` | Multi-agent build: evals first, parallel builders, a separate verifier and judge, three retries, each lesson kept as a rule |
+| [t3-cerebro](skills/t3-cerebro/) | `/cerebro` | Pick the provider, model and effort for each T3 Code subagent from quota, researched scores and your own results |
 | [moonshot](skills/moonshot/) | `/moonshot` | Long runs toward a hard numeric target, benchmark first, distilled into small pull requests that each keep their gain |
 
 ### Kits

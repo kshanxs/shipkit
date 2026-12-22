@@ -16,9 +16,9 @@ In Claude Code:
 /triage write the report for this sweep and last night's load run
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@triage write the report for this sweep and last night's load run`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@triage write the report for this sweep and last night's load run`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/harden/scripts/matrix.py coverage   # before and after, for the coverage table

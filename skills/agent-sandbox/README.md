@@ -16,6 +16,6 @@ In Claude Code:
 /sbx run codex on this repo with a locked-down network and only the npm registry allowed
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@sbx run codex on this repo with a locked-down network`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@sbx run codex on this repo with a locked-down network`.
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).

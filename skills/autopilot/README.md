@@ -17,7 +17,7 @@ In Claude Code:
 /auto what should I run?
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@shipkit check this branch`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@shipkit check this branch`.
 
 See what it would run, without running anything (paths shown for a `.claude/skills` install):
 

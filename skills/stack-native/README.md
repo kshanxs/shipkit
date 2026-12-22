@@ -16,9 +16,9 @@ In Claude Code:
 /native make the task list work offline and sync when the network returns
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@native make the task list work offline and sync when the network returns`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@native make the task list work offline and sync when the network returns`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 npx expo install expo-sqlite drizzle-orm

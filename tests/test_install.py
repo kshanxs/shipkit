@@ -152,7 +152,7 @@ class Install(unittest.TestCase):
         self.assertIn("Skipped (exist and were not installed by shipkit; use --force to replace them):\n  .claude/skills/docsync\n", result.stdout)
         clean = install(self.target, "--agents")
         self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
-        self.assertIn(f"Cursor / Codex: installed {total} of {total} skills in .agents/skills\n", clean.stdout)
+        self.assertIn(f"Codex / Antigravity / Grok Build / Muse Code: installed {total} of {total} skills in .agents/skills\n", clean.stdout)
         self.assertNotIn("Skipped", clean.stdout)
 
 

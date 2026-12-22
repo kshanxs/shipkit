@@ -16,9 +16,9 @@ In Claude Code:
 /fmap mark usage alerts as built and show what is left in Pro
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@fmap mark usage alerts as built and show what is left in Pro`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@fmap mark usage alerts as built and show what is left in Pro`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/feature-map/scripts/feature_map.py --list --plan Pro

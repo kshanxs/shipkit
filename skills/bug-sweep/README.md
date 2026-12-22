@@ -16,9 +16,9 @@ In Claude Code:
 /sweep review the commits since last week and the billing area
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@sweep review the commits since last week and the billing area`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@sweep review the commits since last week and the billing area`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 git log --oneline <last-reviewed>..main

@@ -16,9 +16,9 @@ In Claude Code:
 /wire connect the invoices page to GET /api/v1/invoices
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@wire connect the invoices page to GET /api/v1/invoices`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@wire connect the invoices page to GET /api/v1/invoices`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 npx openapi-typescript http://localhost:8000/openapi.json -o src/types/api.gen.ts

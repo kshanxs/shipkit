@@ -16,6 +16,6 @@ In Claude Code:
 /crucible build CSV export and the audit log, then verify both
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@crucible build CSV export and the audit log`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@crucible build CSV export and the audit log`.
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).
