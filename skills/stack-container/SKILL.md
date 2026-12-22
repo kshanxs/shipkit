@@ -64,5 +64,8 @@ On the built image, when Docker is available (say which you could not run):
 | `docker scout cves <image>` or `trivy image <image>` | No unpatched critical vulnerabilities, or each one named with its reason |
 | Image size before and after | Reported with the change, from `docker image ls` |
 
+**Finish:** a changelog line for the change and the documents it touches (docsync skill:
+`check_docs.py --changed`).
+
 **Gate:** `check_dockerfile.py` exits 0 and the image checks that could run pass before the next kit
 step. `/ship` reads the same rules in its "Container images" group.

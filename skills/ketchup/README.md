@@ -24,6 +24,6 @@ In Claude Code:
 /ketchup
 ```
 
-In Cursor, Codex or Trae, say "catch me up" or write `@ketchup`.
+In Codex, Antigravity, Grok Build or Muse Code, say "catch me up" or write `@ketchup`.
 
 The full instructions the agent follows are in [SKILL.md](SKILL.md).

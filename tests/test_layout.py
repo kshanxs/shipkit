@@ -17,7 +17,7 @@ EXPECTED = {
     "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api", "seedbed", "fanout", "harden", "bug-sweep",
     "load-sim", "perf-watch", "triage-report", "ship-check", "docsync", "feature-map", "open-loops", "handoff", "switchboard",
     "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "ui-sweep",
-    "stack-container", "agent-sandbox", "moonshot", "crucible", "ketchup",
+    "stack-container", "agent-sandbox", "moonshot", "crucible", "ketchup", "t3-cerebro",
 }  # fmt: skip
 
 
@@ -58,14 +58,41 @@ class Layout(unittest.TestCase):
                 command = REPO / "skills/switchboard/commands" / f"{short}.md"
                 self.assertIn(f"`{name}`", command.read_text(), short)
 
-    def test_the_root_readme_lists_every_skill_and_command(self) -> None:
-        readme = (REPO / "README.md").read_text()
+    def test_the_skills_page_lists_every_skill_and_the_root_readme_links_it(self) -> None:
+        page = (REPO / "docs/skills.md").read_text()
         table = tomllib.loads((REPO / "skills/switchboard/skills.toml").read_text())
         for name, entry in table.items():
-            self.assertIn(f"[{name}](skills/{name}/)", readme)
-            self.assertIn(f"`/{entry['short'][0]}`", readme)
-        for group in ("Build", "Break & Test", "Docs & Flow", "Kits"):
-            self.assertIn(f"### {group}", readme)
+            self.assertIn(f"[{name}](../skills/{name}/)", page)
+            self.assertIn(f"`/{entry['short'][0]}`", page)
+        for group in ("Build", "Break & Test", "Docs & Flow", "Agents", "Kits"):
+            self.assertIn(f"## {group}\n", page)
+        readme = (REPO / "README.md").read_text()
+        self.assertIn("(docs/skills.md)", readme)
+        for name in re.findall(r"\]\(skills/([\w-]+)/\)", readme):
+            self.assertIn(name, table)
+
+    def test_every_list_of_skills_gives_the_same_group_and_commands(self) -> None:
+        def rows(path: str, pattern: str) -> dict[str, tuple[str, list[str]]]:
+            out, group = {}, ""
+            for line in (REPO / path).read_text(encoding="utf-8").splitlines():
+                if match := re.match(pattern, line):
+                    found = match.groupdict()
+                    group = found["group"].strip() or group
+                    out[found["name"]] = (group, re.findall(r"`/([\w-]+)`", found["commands"]))
+            return out
+
+        page, group = {}, ""
+        for line in (REPO / "docs/skills.md").read_text(encoding="utf-8").splitlines():
+            group = line[3:] if line.startswith("## ") else group
+            if match := re.match(r"\| \[([\w-]+)\]\(\.\./skills/", line):
+                page[match[1]] = group
+        table = tomllib.loads((REPO / "skills/switchboard/skills.toml").read_text())
+        expected = {name: (page[name], entry["short"]) for name, entry in table.items()}
+        self.assertEqual(rows("docs/commands.md", r"\| (?P<group>[^|]*)\| (?P<commands>.*)\| \[(?P<name>[\w-]+)\]"), expected)
+        self.assertEqual(rows("skills/switchboard/SKILL.md", r"\| (?P<group>[A-Z][^|]*) \| (?P<name>[\w-]+) \| (?P<commands>`/.*)"), expected)
+        for name, (group, short) in expected.items():
+            found = rows(f"skills/{name}/README.md", r"\*\*Group:\*\* (?P<group>.+?) · \*\*Commands?:\*\*(?P<commands>.*)(?P<name>)")
+            self.assertEqual(found.get(""), (group, short), name)
 
     def test_scripts_are_standard_library_python(self) -> None:
         allowed_third_party = set()

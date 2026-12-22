@@ -16,9 +16,9 @@ In Claude Code:
 /load run the peak profile at 50 requests a second against the local stack
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@load run the peak profile at 50 requests a second against the local stack`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@load run the peak profile at 50 requests a second against the local stack`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/load-sim/scripts/sim.py init

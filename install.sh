@@ -6,7 +6,7 @@
 #
 # Layouts (any combination; default --all):
 #   --claude    <target>/.claude/skills/<name>/ and slash commands in <target>/.claude/commands/
-#   --agents    <target>/.agents/skills/<name>/ (Cursor, Codex) and a skill table in <target>/AGENTS.md
+#   --agents    <target>/.agents/skills/<name>/ (Codex, Antigravity, Grok Build, Muse Code) and a skill table in <target>/AGENTS.md
 #   --trae      <target>/.trae/skills/<name>/
 #   --all       all three
 #
@@ -147,7 +147,7 @@ install_layout() {  # install_layout <dir> <label>
 }
 
 echo "shipkit $VERSION -> $TARGET"
-[ "$AGENTS" = 1 ] && install_layout .agents "Cursor / Codex"
+[ "$AGENTS" = 1 ] && install_layout .agents "Codex / Antigravity / Grok Build / Muse Code"
 [ "$CLAUDE" = 1 ] && install_layout .claude "Claude Code"
 [ "$TRAE" = 1 ] && install_layout .trae "Trae"
 
@@ -174,7 +174,7 @@ if [ "$DRY" = 1 ]; then
   [ "$HOOKS" = 1 ] && echo "  would add hooks to .claude/settings.json"
 fi
 
-# AGENTS.md: Cursor and Codex read it. Add the skill table's markers once; the router fills them.
+# AGENTS.md: the agents that use .agents/skills read it. Add the skill table's markers once; the router fills them.
 if [ "$AGENTS" = 1 ] && [ "$DRY" != 1 ]; then
   if [ ! -e "$TARGET/AGENTS.md" ]; then
     printf '# Agent instructions\n\n' > "$TARGET/AGENTS.md"

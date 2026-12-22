@@ -24,8 +24,8 @@ tests/                  layout and installer tests
 
 - Every skill folder has a `SKILL.md` whose frontmatter has a `name` and a `description` of 80 to
   1024 characters, a `README.md`, an entry in `skills/switchboard/skills.toml` and its command files.
-- The root [README.md](../README.md) links every skill as `[<name>](skills/<name>/)`, shows its first
-  command, and has the `Build`, `Break & Test`, `Docs & Flow` and `Kits` headings.
+- [skills.md](skills.md) links every skill as `[<name>](../skills/<name>/)`, shows its first
+  command, and has the `Build`, `Break & Test`, `Docs & Flow`, `Agents` and `Kits` headings.
 - Scripts in `skills/*/scripts/` import only the standard library.
 - No tracked file holds a home path, a host name, a private key or a private project term. To check
   your own terms, set `SHIPKIT_PRIVATE_TERMS` to a file with one term per line.

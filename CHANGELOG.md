@@ -4,8 +4,18 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed
+
+- README lists the kits and the main skills; every skill is in the new docs/skills.md (2026-12-22)
+- kits: `/break` runs ui-sweep for a request such as "fix the settings page layout" and harden for one about a Dockerfile, with nothing changed yet; the kit texts name every stack skill, ui-sweep and t3-cerebro (2026-12-22)
+- skills that the docs said were connected now are: stack-cli and stack-container finish with docsync, ui-sweep reports through triage-report, stack-native names wire-api, kit-build lists stack-container, and the switchboard's command table covers every skill; a test keeps the groups and commands in step across the README, docs/commands.md, the skill READMEs and the router (2026-12-22)
+- fanout moved to the Agents group; in T3 Code, fanout picks each agent's model with t3-cerebro, and moonshot uses it to find another model family for a stalled run (2026-12-22)
+- README: noted that shipkit is mostly run on T3 Code and recommends using T3 Code (2026-12-22)
+- docs, skill examples, the installer's output and the bug report form name the main agents: Claude Code, Codex, Antigravity, Grok Build and Muse Code (2026-12-22)
+
 ### Added
 
+- t3-cerebro skill (`/cerebro`): picks the provider, model and effort for each T3 Code subagent from every provider's quota, researched scores per type of work, and the user's own checked results and run times, kept in a per-user folder; a hook for Claude Code, Codex, Antigravity and Grok Build blocks a delegation to a provider with no quota or a model too weak for the task (2026-12-22)
 - ketchup skill (`/ketchup`, `/catchup`, "catch me up"): catches the user up on a thread or branch in plain words, decides whether the work is still needed (drop or continue), and lists every call waiting on them with a pick, the evidence and the risk; read-only until approved, then closes its own PRs and cleans up by recorded handle, or pushes a checked rebase with a lease; `ketchup.py gather` reads the branch, PR, check, trial-rebase and handoff facts live as JSON (2026-12-22)
 - crucible skill (`/crucible`, opt-in only): a multi-agent Build and Verify run built on fanout. Evals and the verifier's brief are written before any worker starts; a fresh verifier per task; a separate judge that never edits, against a gate of 95% unless shipkit.toml sets another; retries from the failure report, escalated after three attempts; the lesson of each task written as a dated rule; `BLOCKED: independent review` when no independent reviewer can run (2026-12-21)
 - stack-web: a shared clock read with `useSyncExternalStore` keeps one `subscribe` per store; route chunks prefetched when idle and browser checks that wait for the destination, not a fixed time; a Charts section (range from the signal's period, peaks per day for values that reset, a rounded "now"); diagnosing DOM tests that fail in storage setup when the runtime's Web Storage shadows the DOM's; stack-backend: enter `begin_nested()` before changing the row, since its flush raises a conflict outside the savepoint; docsync: the naming error and `structure.md` say to point plan-writing tools at `docs/plans/` (2026-12-21)

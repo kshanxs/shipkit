@@ -11,7 +11,7 @@ orchestrator lands their work, one branch at a time**. This skill is how the orc
 those true. Everything mechanical is in one script:
 
 ```bash
-F="python3 $SK/fanout/scripts/fanout.py"     # $SK: .claude/skills, .agents/skills or .trae/skills
+F="python3 $SK/fanout/scripts/fanout.py"     # $SK: .claude/skills or .agents/skills
 $F new <run>              # plan + integration branch fanout/<run>/integration
 $F ids                    # next free migration / Q / BUG / ATK numbers, across every branch
 $F check <run>            # the plan is safe: no shared paths, no reused numbers
@@ -83,7 +83,8 @@ are not parallel.
 
 Commit what the tasks build on (a worktree starts from a commit). Then, for each task of the wave:
 
-1. `$F brief <run> <task>`; give it to the agent, whole, as its prompt.
+1. `$F brief <run> <task>`; give it to the agent, whole, as its prompt. In T3 Code, first pick each
+   agent's provider, model and effort with `t3-cerebro`, and check quota again before each batch.
 2. Start the agent in a worktree of its own: the harness's worktree isolation (the brief's first
    step, `join`, takes the task's branch and sets it up), or `$F start <run> <task>` and start the
    agent in that folder. To run agents with prompts off, start each in its own sandbox from that

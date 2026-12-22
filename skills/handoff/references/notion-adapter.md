@@ -15,7 +15,7 @@ change; only where each part is written does.
 |---|---|---|
 | Entry | title | A short name for the work |
 | Date | date (with time) | When, in the team's time zone |
-| Agent | select | Claude, Cursor, Codex, Trae, Manual (add options on purpose, not from a session) |
+| Agent | select | Claude, Codex, Antigravity, Grok Build, Muse Code, Manual (add options on purpose, not from a session) |
 | Area | multi-select | Dev, Docs, Research, Ops, Launch, Other |
 | What changed | text | One to three sentences |
 | Links | text | Files, branches, pull requests, with commit SHAs |

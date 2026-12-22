@@ -77,6 +77,8 @@ eas build --profile preview --platform android
 
 1. Types, tests, `expo-doctor`; a development build when native code changed.
 2. A changelog line in the app's `CHANGELOG.md` (docsync).
-3. An entity added or changed on the device: seedbed skill (schema parity with the API, the data
+3. A screen on a new or changed endpoint: wire-api skill (types from the contract, query keys, the
+   tracker row).
+4. An entity added or changed on the device: seedbed skill (schema parity with the API, the data
    map's offline column). Background location, push tokens and personal data kept on the device go
    through the project's privacy policy check.

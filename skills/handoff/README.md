@@ -16,9 +16,9 @@ In Claude Code:
 /handoff where did we leave off?
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@handoff where did we leave off?`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@handoff where did we leave off?`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/handoff/scripts/handoff.py init

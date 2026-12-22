@@ -16,9 +16,9 @@ In Claude Code:
 /sb which skills fit 'add an endpoint and its screen'?
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@sb which skills fit 'add an endpoint and its screen'?`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@sb which skills fit 'add an endpoint and its screen'?`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/switchboard/scripts/route.py "add an endpoint and its screen"

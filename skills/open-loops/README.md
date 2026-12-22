@@ -16,9 +16,9 @@ In Claude Code:
 /loops what is still open about billing?
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@loops what is still open about billing?`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@loops what is still open about billing?`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/open-loops/scripts/open_loops.py --for apps/api/app/billing

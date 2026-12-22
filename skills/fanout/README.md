@@ -1,6 +1,6 @@
 # fanout
 
-**Group:** Build · **Commands:** `/fanout`, `/par`
+**Group:** Agents · **Commands:** `/fanout`, `/par`
 
 Runs several agents building features at once, each in its own git worktree, and lands their work one branch at a time: a plan with owned paths and reserved numbers, a brief per task, per-worktree ports, env files and dependencies, rebase, re-chained Alembic migrations, regenerated sections and checks at landing.
 
@@ -16,9 +16,9 @@ In Claude Code:
 /fanout build search and CSV export in parallel
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@fanout build search and CSV export in parallel`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@fanout build search and CSV export in parallel`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/fanout/scripts/fanout.py new 2026-11-12-search

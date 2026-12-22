@@ -16,9 +16,9 @@ In Claude Code:
 /ship audit main against the checklist and list the top five blockers
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@ship audit main against the checklist and list the top five blockers`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@ship audit main against the checklist and list the top five blockers`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/ship-check/scripts/ship_check.py init

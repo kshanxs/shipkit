@@ -98,6 +98,7 @@ Below the gate, return to section 3 with the failing criteria.
 
 If no reviewer from a different agent or model family can run, the gate stays closed and the run says
 `BLOCKED: independent review`. Your own check and passing tests are not the judge's verdict.
+In T3 Code, `t3-cerebro` finds one with quota (`pick --task hard --not-family <the builder's>`).
 
 ## 6. Retry rules
 

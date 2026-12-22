@@ -16,9 +16,9 @@ In Claude Code:
 /web add a settings page with a form that saves the workspace name
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@web add a settings page with a form that saves the workspace name`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@web add a settings page with a form that saves the workspace name`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 pnpm run typecheck && pnpm run test && pnpm run build     # plain Vite

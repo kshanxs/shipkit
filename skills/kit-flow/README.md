@@ -17,7 +17,7 @@ In Claude Code:
 /flow start
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@flow wrap up`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@flow wrap up`.
 
 See what it would run, without running anything (paths shown for a `.claude/skills` install):
 

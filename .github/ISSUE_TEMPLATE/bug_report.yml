@@ -45,9 +45,10 @@ body:
       label: Coding agent
       options:
         - Claude Code
-        - Cursor
         - Codex
-        - Trae
+        - Antigravity
+        - Grok Build
+        - Muse Code
         - None (ran the script directly)
         - Other
     validations:

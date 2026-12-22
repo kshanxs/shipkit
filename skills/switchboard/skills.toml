@@ -101,26 +101,6 @@ triggers = [
 paths = ["**/seed*", "seedbed.toml", "docs/roles/**", "docs/data_map.md"]
 with = ["docsync"]
 
-[fanout]
-short = ["fanout", "par"]
-summary = "Several agents building features at once in git worktrees: split the work, reserve numbers, brief, land one branch at a time"
-triggers = [
-  '\bin parallel\b|\bat the same time\b|\bside by side\b',
-  '\b(several|multiple|many|two|three) (agents|subagents)\b|\bsub-?agents\b',
-  '\bworktrees?\b|\bintegration branch\b|\bfanout/[\w-]+/',
-  '\bmerge conflicts?\b',
-  '\bleftover (containers?|worktrees?|branches)\b',
-]
-paths = [".fanout/**"]
-
-[crucible]
-short = ["crucible"]
-summary = "Opt-in multi-agent Build and Verify: evals first, parallel builders, a separate verifier and judge, retries, lessons as rules"
-triggers = [
-  '\bcrucible\b|\bbuild and verify\b|\bmulti-agent (build|workflow|run)\b',
-]
-paths = [".crucible/**"]
-
 # ── Break & Test ──────────────────────────────────────────────────────────────
 
 [harden]
@@ -169,6 +149,23 @@ triggers = [
   '\bmemory leak\b|\bconnection pool\b',
 ]
 with = ["triage-report"]
+
+[ui-sweep]
+short = ["ui"]
+summary = "Audit and fix UI and UX bugs: layout breaks, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
+triggers = [
+  '\bfix (the )?(\w+ ){0,3}(ui|ux|layout|interface|frontend)\b',
+  '\b(ui|ux) (bug|issue|fix|broken|regression)\b',
+  '\bbutton (is )?(in|out of|misplaced|wrong)\b',
+  '\blayout (is )?(broken|off|wrong|misaligned)\b',
+  '\bsomething looks (off|wrong|broken)\b',
+  '\baudit (the )?(ui|ux|frontend|interface|front end)\b',
+  '\breview (the )?(ui|ux|interface)\b',
+  '\bpanel (is )?(too )?wide\b|\boverflow\b.*\b(frontend|ui|panel|dialog)\b',
+  '\bsymmetr(y|ical)\b',
+  '\baccessibility (audit|fix|check|a11y)\b',
+  '\bkeyboard (navigat|operab)',
+]
 
 [triage-report]
 short = ["triage", "report"]
@@ -247,6 +244,11 @@ triggers = [
   '\bwhat did i miss\b|\bwhat changed while i was (away|gone|out)\b',
 ]
 
+[shipkit-feedback]
+short = ["skillfix"]
+summary = "Turn a lesson from project work into a generic shipkit pull request, or a reviewed issue filed automatically on opt-in"
+triggers = ['\bimprove shipkit\b|\bshipkit feedback\b|\bfield report\b|\bupdate the skill\b|\bnew learnings?\b|\bauto(matic)? (learnings?|reports?)\b']
+
 [switchboard]
 short = ["sb", "route"]
 summary = "The router: which skill fits a request, the slash commands, and keeping them in step with the installed skills"
@@ -268,6 +270,35 @@ paths = ["shipkit.toml"]
 
 # ── Agents ────────────────────────────────────────────────────────────────────
 # How agents run: where (a sandbox) and how far (a moonshot). Not kit steps; picked when asked.
+
+[fanout]
+short = ["fanout", "par"]
+summary = "Several agents building features at once in git worktrees: split the work, reserve numbers, brief, land one branch at a time"
+triggers = [
+  '\bin parallel\b|\bat the same time\b|\bside by side\b',
+  '\b(several|multiple|many|two|three) (agents|subagents)\b|\bsub-?agents\b',
+  '\bworktrees?\b|\bintegration branch\b|\bfanout/[\w-]+/',
+  '\bmerge conflicts?\b',
+  '\bleftover (containers?|worktrees?|branches)\b',
+]
+paths = [".fanout/**"]
+
+[crucible]
+short = ["crucible"]
+summary = "Opt-in multi-agent Build and Verify: evals first, parallel builders, a separate verifier and judge, retries, lessons as rules"
+triggers = [
+  '\bcrucible\b|\bbuild and verify\b|\bmulti-agent (build|workflow|run)\b',
+]
+paths = [".crucible/**"]
+
+[t3-cerebro]
+short = ["cerebro"]
+summary = "T3 Code only: pick the provider, model and effort for each subagent from quota, researched scores and your own results"
+triggers = [
+  '\bcerebro\b|\bto me,? my x-?men\b',
+  '\bwhich (model|provider|agent) (should (i|we|you) use|has (the most )?quota|is best for)\b|\bcheck (the |my )?quotas?\b|\bquota first\b',
+  '\bdelegate_task\b|\b(use|spawn|run|start|launch) (\w+ ){0,3}sub-?agents?\b',
+]
 
 [agent-sandbox]
 short = ["sbx", "isolate"]
@@ -294,7 +325,7 @@ triggers = [
 
 [kit-build]
 short = ["build"]
-summary = "The Build group in one command: handoff and open-loops, fanout when parallel, only the stack skills the work touches, wire-api, seedbed"
+summary = "The Build group in one command: handoff and open-loops, fanout when parallel, only the stack skills the work touches (API, web, mobile, CLI, container), wire-api, seedbed"
 triggers = [
   '\bbuild kit\b|\brun (the )?build (kit|skills|group)\b',
   '\bbuild (it|this) with ship ?kit\b',
@@ -302,7 +333,7 @@ triggers = [
 
 [kit-break]
 short = ["break", "bt"]
-summary = "The Break & Test group in one command: harden, bug-sweep, (full) load-sim with perf-watch, (launch) ship-check, one triage report"
+summary = "The Break & Test group in one command: harden, bug-sweep, ui-sweep when web files changed, (full) load-sim with perf-watch, (launch) ship-check, one triage report"
 triggers = [
   '\bbreak (and|&) test\b',
   '\b(run|do) (all|every|the whole)( of)? (the )?(break|test(ing)?) (skills|kit|group)\b',
@@ -334,26 +365,4 @@ triggers = [
   '\bship ?kit (skills|autopilot)\b',
   '\bwhat (skills? )?should (i|we) run\b',
   '\bautopilot\b',
-]
-
-[shipkit-feedback]
-short = ["skillfix"]
-summary = "Turn a lesson from project work into a generic shipkit pull request, or a reviewed issue filed automatically on opt-in"
-triggers = ['\bimprove shipkit\b|\bshipkit feedback\b|\bfield report\b|\bupdate the skill\b|\bnew learnings?\b|\bauto(matic)? (learnings?|reports?)\b']
-
-[ui-sweep]
-short = ["ui"]
-summary = "Audit and fix UI and UX bugs: layout breaks, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
-triggers = [
-  '\bfix (the )?(ui|ux|layout|interface|frontend)\b',
-  '\b(ui|ux) (bug|issue|fix|broken|regression)\b',
-  '\bbutton (is )?(in|out of|misplaced|wrong)\b',
-  '\blayout (is )?(broken|off|wrong|misaligned)\b',
-  '\bsomething looks (off|wrong|broken)\b',
-  '\baudit (the )?(ui|ux|frontend|interface|front end)\b',
-  '\breview (the )?(ui|ux|interface)\b',
-  '\bpanel (is )?(too )?wide\b|\boverflow\b.*\b(frontend|ui|panel|dialog)\b',
-  '\bsymmetr(y|ical)\b',
-  '\baccessibility (audit|fix|check|a11y)\b',
-  '\bkeyboard (navigat|operab)',
 ]

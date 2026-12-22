@@ -170,5 +170,8 @@ shellcheck script.sh
 python3 -m compileall -q scripts
 ```
 
+**Finish:** a changelog line for the change and the documents it touches (docsync skill:
+`check_docs.py --changed`).
+
 **Gate:** the tests and checks must pass before the next kit step. Then `/break` attacks the change
 with [the tooling attacks](../harden/references/tooling_attacks.md).

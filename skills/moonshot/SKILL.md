@@ -63,7 +63,8 @@ In a new repository or with a new agent setup, prove the loop on work no user se
 When the agent stalls or declares the target impossible:
 
 - Hand the benchmark and the branch to a model from another family, allowed to build on the branch
-  or start over. After a breakthrough, find out why the first run stalled; it is usually the benchmark.
+  or start over. In T3 Code, `t3-cerebro` finds one with quota (`pick --task hard --not-family <the
+  stalled model's>`). After a breakthrough, find out why the first run stalled; it is usually the benchmark.
 - For cuts where judgment matters (what to delete, what quality loss is acceptable), run a council:
   several agents or models each propose cuts, and independent reviewers score each proposal against
   criteria written down before the run.

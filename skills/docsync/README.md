@@ -16,9 +16,9 @@ In Claude Code:
 /docs record this fix and check the docs
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@docs record this fix and check the docs`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@docs record this fix and check the docs`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 python3 .claude/skills/docsync/scripts/changelog.py add api fixed "Invoices were charged twice"

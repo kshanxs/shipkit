@@ -16,9 +16,9 @@ In Claude Code:
 /perf watch the database and the API during the next load run
 ```
 
-In Cursor, Codex or Trae, name it in the message: `@perf watch the database and the API during the next load run`.
+In Codex, Antigravity, Grok Build or Muse Code, name it in the message: `@perf watch the database and the API during the next load run`.
 
-The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` or `.trae/skills` for the others):
+The scripts directly (paths shown for a `.claude/skills` install; use `.agents/skills` for the others):
 
 ```bash
 # at t0, this database's statistics only (no arguments would reset every database on the server)

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "The shared memory between agent sessions, kept in HANDOFF.md in the repository: at the start of a session, read Now, Next up, Waiting on the owner, Blocked, Rules and the newest Work log rows; at the end of any session that changed anything, add one Work log row (handoff.py log) and update Now, Next up, Waiting and Blocked in place. Works in any agent (Claude Code, Cursor, Codex, Trae); Notion or another tool is an optional adapter. If the file cannot be read it says so and carries on, and never invents handoff content. Use when a session starts or ends, after a usage limit or a switch of tool, and when the user says 'handoff', 'where did we leave off', 'what is next', 'log this' or 'work log'."
+description: "The shared memory between agent sessions, kept in HANDOFF.md in the repository: at the start of a session, read Now, Next up, Waiting on the owner, Blocked, Rules and the newest Work log rows; at the end of any session that changed anything, add one Work log row (handoff.py log) and update Now, Next up, Waiting and Blocked in place. Works in any agent (Claude Code, Codex, Antigravity, Grok Build, Muse Code); Notion or another tool is an optional adapter. If the file cannot be read it says so and carries on, and never invents handoff content. Use when a session starts or ends, after a usage limit or a switch of tool, and when the user says 'handoff', 'where did we leave off', 'what is next', 'log this' or 'work log'."
 ---
 
 # Handoff
@@ -78,7 +78,7 @@ stops it) still gets a row with Status In progress and the exact next step, if y
 |---|---|
 | Entry | A short name for the work: "Billing retries", not "Session 3" |
 | Date | Now, with the time and zone (the script writes it) |
-| Agent | The tool or person: Claude, Cursor, Codex, Trae, Manual |
+| Agent | The tool or person: Claude, Codex, Antigravity, Grok Build, Muse Code, Manual |
 | Area | From `areas`: Dev, Docs, Research, Ops, Launch, Other |
 | What changed | One to three plain sentences: what is different now, not what you tried |
 | Links | Every file, branch or pull request touched, with its commit SHA for code |
@@ -115,6 +115,6 @@ One line: the log row's Entry and Status, and the Next step.
 ## Using it in other tools
 
 The skill sits in the repository, so every agent that opens it sees it: Claude Code loads it from
-`.claude/skills` (or `/handoff`), Cursor and Codex from `.agents/skills` and `AGENTS.md`, Trae from
-`.trae/skills`. Without the repository (a chat app), paste this file into the project's
+`.claude/skills` (or `/handoff`), the other agents from
+`.agents/skills` and `AGENTS.md`. Without the repository (a chat app), paste this file into the project's
 instructions and give the agent the handoff file's contents.
