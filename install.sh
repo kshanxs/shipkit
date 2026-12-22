@@ -19,14 +19,15 @@
 #   --preset saas    write the generic multi-tenant SaaS example instead of detecting the project
 #   --dry-run        print what would be done, change nothing
 #
-# Re-running updates the skills it installed before. Needs bash and python3 (3.11+).
+# Re-running updates the skills it installed before and removes the ones it no longer ships.
+# Needs bash and python3 (3.11+).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/skills"
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$HERE/pyproject.toml" | head -1)"
 
-usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,/^[^#]/p' "$0" | sed '/^[^#]/d; s/^# \{0,1\}//'; exit "${1:-0}"; }
 
 [ $# -ge 1 ] || usage 1
 if [ "$1" = --global ]; then
@@ -125,10 +126,33 @@ link_skill() {  # link_skill <name> <dest-skills-dir> <relative target>
   run ln -s "$rel/$name" "$dest"
 }
 
+# A skill shipkit installed before (a copy with .shipkit, or a --link symlink) that it no longer ships,
+# such as a renamed one. Judged against every shipped skill, so a partial --skills run keeps the rest.
+prune_layout() {  # prune_layout <dest-skills-dir>
+  local path name
+  for path in "$1"/*; do
+    [ -e "$path" ] || [ -L "$path" ] || continue
+    name="${path##*/}"
+    printf '%s\n' "$ALL" | grep -qx "$name" && continue
+    if [ -L "$path" ]; then
+      [ "$(readlink "$path")" = "../../.agents/skills/$name" ] || continue
+    else
+      [ -f "$path/.shipkit" ] || continue
+    fi
+    if [ "$DRY" = 1 ]; then
+      echo "  would remove ${path#"$TARGET"/}: shipkit no longer ships it"
+    else
+      echo "  remove ${path#"$TARGET"/}: shipkit no longer ships it"
+      rm -rf "$path"
+    fi
+  done
+}
+
 install_layout() {  # install_layout <dir> <label>
   local dir="$TARGET/$1/skills" total
   total=$(printf '%s\n' "$SKILLS" | wc -l | tr -d ' ')
   COUNT=0
+  prune_layout "$dir"
   run mkdir -p "$dir"
   for s in $SKILLS; do
     if [ "$LINK" = 1 ] && [ "$AGENTS" = 1 ] && [ "$1" != ".agents" ]; then
