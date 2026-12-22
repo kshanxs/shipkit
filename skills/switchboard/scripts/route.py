@@ -280,7 +280,9 @@ def check(skills: dict[str, Skill]) -> list[str]:
     errors: list[str] = []
     on_disk = installed()
     known = set(load(only_installed=False))
-    for name in sorted(on_disk - known):
+    # In a project, a folder without the installer's .shipkit marker is the project's own skill.
+    ours = {n for n in on_disk if (SKILLS_DIR / n / ".shipkit").exists()} if INSTALLED else on_disk
+    for name in sorted(ours - known):
         errors.append(f"{name}: a skill with no entry in skills.toml")
     for name in sorted(set(skills) - on_disk):
         errors.append(f"{name}: in skills.toml, but {SKILLS_DIR.name}/{name}/SKILL.md does not exist")

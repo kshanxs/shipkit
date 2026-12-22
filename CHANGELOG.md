@@ -96,6 +96,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- install.sh no longer fails when the project has skills of its own in `.claude/skills` or `.agents/skills`: in a project, `route.py --check` reports a skill missing from `skills.toml` only when shipkit installed it (2026-12-22)
 - install.sh: a re-run removes the skills it installed before and no longer ships (a copy marked `.shipkit`, or a `--link` symlink), such as the UI sweep skill after its rename, judged against every shipped skill so a partial `--skills` run keeps the rest; `install.sh --global` removes its own links to skills and commands the checkout no longer ships, on install and on `--uninstall`; nothing shipkit did not install is touched (2026-12-22)
 - fanout: `land` commits a re-chained migration and the regenerated sections with `--no-verify`, so a project's commit hook that judges a commit alone (a docs check asking a one-line `down_revision` change for a changelog line) no longer stops the landing; the landing's own checks still judge the whole branch (2026-12-03)
 - harden: the tooling attacks try version skew, a copy one version behind on another machine and one remote target that fails, so `/break` tests what stack-cli now requires (field report #63, 2026-11-30)
