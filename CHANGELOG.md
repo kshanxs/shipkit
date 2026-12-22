@@ -4,18 +4,10 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-### Changed
-
-- t3-cerebro: the research guide says how to build a coding score when the index publishes none, and to score every effort level (2026-12-22)
-- README lists the kits and the main skills; every skill is in the new docs/skills.md (2026-12-22)
-- kits: `/break` runs ui-sweep for a request such as "fix the settings page layout" and harden for one about a Dockerfile, with nothing changed yet; the kit texts name every stack skill, ui-sweep and t3-cerebro (2026-12-22)
-- skills that the docs said were connected now are: stack-cli and stack-container finish with docsync, ui-sweep reports through triage-report, stack-native names wire-api, kit-build lists stack-container, and the switchboard's command table covers every skill; a test keeps the groups and commands in step across the README, docs/commands.md, the skill READMEs and the router (2026-12-22)
-- fanout moved to the Agents group; in T3 Code, fanout picks each agent's model with t3-cerebro, and moonshot uses it to find another model family for a stalled run (2026-12-22)
-- README: noted that shipkit is mostly run on T3 Code and recommends using T3 Code (2026-12-22)
-- docs, skill examples, the installer's output and the bug report form name the main agents: Claude Code, Codex, Antigravity, Grok Build and Muse Code (2026-12-22)
-
 ### Added
 
+- stack-web: on narrow screens long text beside fixed-width parts gets a full-width line of its own (`flex-wrap`, then `max-sm:order-last max-sm:basis-full`), and a check for squeezed text at 390 px with collapsed sections open, which passes every overflow check (#109) (2026-12-22)
+- suit-up measures more bugs instead of eyeballing them: `check_layout.py` reports text squeezed into a box under 110 px wide over more than 3 lines (#109), a page that scrolls sideways (naming what sticks out) or a phone page laid out wider than its screen, tap targets under 40 x 40 px on touch (a checkbox counts with its label, a link inside a sentence is exempt), controls with no accessible name, and text under 13 px on a phone, on pages with or without cards; gaps are judged per width and a finding seen on several views is listed once; `scripts/walk.cjs` reads every page and tab with the project's own Playwright at 1360 px and as a 390 px touch phone, again with collapsed sections open; SKILL.md is shorter and starts from the measure (2026-12-22)
 - ui-sweep: even layouts for pages of cards (a hole under a short card, a card half empty, gaps that differ between pages, a column line that moves from row to row): one gap, two equal columns that end together, with the CSS; `layout_probe.js` reads the cards in any browser tool and `check_layout.py` names what is uneven across every page and tab at once (2026-12-22)
 - t3-cerebro skill (`/cerebro`): picks the provider, model and effort for each T3 Code subagent from every provider's quota, researched scores per type of work, and the user's own checked results and run times, kept in a per-user folder; a hook for Claude Code, Codex, Antigravity and Grok Build blocks a delegation to a provider with no quota or a model too weak for the task (2026-12-22)
 - ketchup skill (`/ketchup`, `/catchup`, "catch me up"): catches the user up on a thread or branch in plain words, decides whether the work is still needed (drop or continue), and lists every call waiting on them with a pick, the evidence and the risk; read-only until approved, then closes its own PRs and cleans up by recorded handle, or pushes a checked rebase with a lease; `ketchup.py gather` reads the branch, PR, check, trial-rebase and handoff facts live as JSON (2026-12-22)
@@ -66,6 +58,14 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- the UI sweep skill is now suit-up, shown as Suit Up: `/suit` names it, `/ui` still does, and "suit up" picks it (2026-12-22)
+- t3-cerebro: the research guide says how to build a coding score when the index publishes none, and to score every effort level (2026-12-22)
+- README lists the kits and the main skills; every skill is in the new docs/skills.md (2026-12-22)
+- kits: `/break` runs ui-sweep for a request such as "fix the settings page layout" and harden for one about a Dockerfile, with nothing changed yet; the kit texts name every stack skill, ui-sweep and t3-cerebro (2026-12-22)
+- skills that the docs said were connected now are: stack-cli and stack-container finish with docsync, ui-sweep reports through triage-report, stack-native names wire-api, kit-build lists stack-container, and the switchboard's command table covers every skill; a test keeps the groups and commands in step across the README, docs/commands.md, the skill READMEs and the router (2026-12-22)
+- fanout moved to the Agents group; in T3 Code, fanout picks each agent's model with t3-cerebro, and moonshot uses it to find another model family for a stalled run (2026-12-22)
+- README: noted that shipkit is mostly run on T3 Code and recommends using T3 Code (2026-12-22)
+- docs, skill examples, the installer's output and the bug report form name the main agents: Claude Code, Codex, Antigravity, Grok Build and Muse Code (2026-12-22)
 - Documentation: a ship logo with light and dark wordmarks (`docs/assets/`); the root README has a one-line horizontal loop diagram, links to the kit and hand-off diagrams, and one full sentence per skill on what it does; docs/kits.md has a `/feature` diagram and docs/how_it_works.md a simpler hand-off diagram, with the routing sequence diagram removed; every page in docs/ is rewritten to one plain list or table per topic; skill READMEs link their SKILL.md, and skills/profile/README.md follows the shared layout (2026-12-22)
 - load-sim: latency is timed from when the arrival schedule said to send a request (wrk2's fix for coordinated omission), and thresholds judge it felt (queue plus answer) by default, with `[latency] measure = "server"` for the answer alone; latency thresholds use successful answers only, requests never sent before the run ended count in `error_rate`, a percentile with fewer than 10 / (1 - p) answers is reported TOO FEW instead of PASS, and unknown threshold names or request kinds are refused; the stub server's listen backlog no longer drops bursts of connections into one-second SYN retries; harden's in-process latency recipe times from before the concurrency gate and leaves out error answers (2026-12-10)
 - stack-web: a global reduced-motion rule makes infinite animations flicker; stop looping animations under reduced motion instead (2026-11-26)
@@ -96,6 +96,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- install.sh: a re-run removes the skills it installed before and no longer ships (a copy marked `.shipkit`, or a `--link` symlink), such as the UI sweep skill after its rename, judged against every shipped skill so a partial `--skills` run keeps the rest; `install.sh --global` removes its own links to skills and commands the checkout no longer ships, on install and on `--uninstall`; nothing shipkit did not install is touched (2026-12-22)
 - fanout: `land` commits a re-chained migration and the regenerated sections with `--no-verify`, so a project's commit hook that judges a commit alone (a docs check asking a one-line `down_revision` change for a changelog line) no longer stops the landing; the landing's own checks still judge the whole branch (2026-12-03)
 - harden: the tooling attacks try version skew, a copy one version behind on another machine and one remote target that fails, so `/break` tests what stack-cli now requires (field report #63, 2026-11-30)
 - stack-web: check phone widths with device emulation (viewport, `isMobile`, `hasTouch`), never a shrunk desktop window, and confirm with `scrollWidth` and control bounding boxes at full and short phone heights (field report #65, 2026-11-30)
