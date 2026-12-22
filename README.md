@@ -23,9 +23,7 @@ Coding agents are fast, and they forget. They skip the tenant check, ship withou
 the changelog stale. shipkit gives them 27 skills, 4 kits and an autopilot that hold them to the
 same rules every time. One `shipkit.toml` profile decides which rules apply to your project.
 
-> Shipkit is mostly run on **T3 Code**, and we recommend using T3 Code for the full workflow,
-> especially multi-provider subagent runs. It also works on its own in Claude Code,
-> Codex, Antigravity, Grok Build and Muse Code.
+> Shipkit is mostly run on **T3 Code**, and we recommend using T3 Code for the full workflow.
 
 ```mermaid
 flowchart LR
