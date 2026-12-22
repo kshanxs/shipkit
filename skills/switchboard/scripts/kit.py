@@ -289,7 +289,7 @@ def cond_web_changes(f: Facts) -> tuple[str, str]:
 
 
 def cond_code_changes(f: Facts) -> tuple[str, str]:
-    if any(s in f.routed for s in ("harden", "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api")):
+    if any(s in f.routed for s in ("harden", "stack-backend", "stack-web", "stack-native", "stack-cli", "stack-container", "wire-api")):
         return RUN, "the request names code to prove"
     if not f.git:
         return BLOCKED, "not a git repository: nothing to compare against; name an area to harden"

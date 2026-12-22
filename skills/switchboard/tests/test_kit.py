@@ -114,6 +114,11 @@ class BreakKit(Repo):
         self.assertEqual(s["ui-sweep"], "run")
         self.assertIn("ui-sweep", {x.skill: x.reason for x in kit.plan("break", self.facts())}["triage-report"])
 
+    def test_a_request_decides_when_nothing_changed(self):
+        self.assertEqual(self.states("break", request="fix the settings page layout")["ui-sweep"], "run")
+        self.assertEqual(self.states("break", request="the Dockerfile")["harden"], "run")
+        self.assertEqual(self.states("break", request="fix the invoice totals")["ui-sweep"], "skip")
+
     def test_tiers_add_load_and_the_launch_audit(self):
         self.commit("apps/api/app/invoices.py")
         self.assertNotIn("load-sim", self.states("break", tier="quick"))

@@ -2,7 +2,7 @@
 
 **Group:** Kits · **Commands:** `/build`
 
-The Build group in one command: handoff and open-loops to start, fanout when the work is parallel, then only the stack skills the work touches (backend, web, mobile), wire-api when an API and a screen both change, and seedbed when the data model changes. Each stack's tests gate the next step.
+The Build group in one command: handoff and open-loops to start, fanout when the work is parallel, then only the stack skills the work touches (backend, web, mobile, CLI, container), wire-api when an API and a screen both change, and seedbed when the data model changes. Each stack's tests gate the next step.
 
 ## When to use it
 

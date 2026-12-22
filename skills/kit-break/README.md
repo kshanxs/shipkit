@@ -2,7 +2,7 @@
 
 **Group:** Kits · **Commands:** `/break`, `/bt`
 
-The whole Break & Test group in one command. `kit.py` decides from the repository which steps apply now: harden the changed areas, review the new commits, and (in `full`) simulate load with performance stats on the local stack, or (in `launch`) add the readiness audit; then one triage report. Steps that do not apply are skipped and steps that cannot run yet are held back, each with the reason.
+The whole Break & Test group in one command. `kit.py` decides from the repository which steps apply now: harden the changed areas, review the new commits, fix the interface when web files changed, and (in `full`) simulate load with performance stats on the local stack, or (in `launch`) add the readiness audit; then one triage report. Steps that do not apply are skipped and steps that cannot run yet are held back, each with the reason.
 
 ## When to use it
 

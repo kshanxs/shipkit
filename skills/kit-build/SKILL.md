@@ -1,6 +1,6 @@
 ---
 name: kit-build
-description: "The Build kit: one command that builds a feature by running the build skills in order (handoff and open-loops to start, fanout when the work is parallel, then only the stack skills the work touches: stack-backend, stack-web, stack-native, then wire-api when an API and a screen both change, and seedbed when the data model changes), skipping each step that does not apply, with the reason, and stopping when a stack's tests fail. Use when the user says /build, 'build this', 'run the build kit', 'implement this feature' or 'build it with shipkit'."
+description: "The Build kit: one command that builds a feature by running the build skills in order (handoff and open-loops to start, fanout when the work is parallel, then only the stack skills the work touches: stack-backend, stack-web, stack-native, stack-cli, stack-container, then wire-api when an API and a screen both change, and seedbed when the data model changes), skipping each step that does not apply, with the reason, and stopping when a stack's tests fail. Use when the user says /build, 'build this', 'run the build kit', 'implement this feature' or 'build it with shipkit'."
 ---
 
 # Build kit
@@ -48,7 +48,7 @@ Load each skill only when its step starts (the Skill tool, or `$SK/<skill>/SKILL
 
 - **handoff, open-loops** first: build around undecided questions, do not answer them yourself.
 - **fanout**, when it runs, splits the stack steps across agents; each agent then follows the
-  stack skills for its own task.
+  stack skills for its own task. In T3 Code, t3-cerebro picks the model each agent runs on.
 - **Stack steps**, backend before front ends. **Gate:** each stack's tests and checks must pass
   before the next step; if they cannot, stop and report.
 - **wire-api** after the API and the screen exist; **seedbed** after the schema settles.

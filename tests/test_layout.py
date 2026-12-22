@@ -58,14 +58,18 @@ class Layout(unittest.TestCase):
                 command = REPO / "skills/switchboard/commands" / f"{short}.md"
                 self.assertIn(f"`{name}`", command.read_text(), short)
 
-    def test_the_root_readme_lists_every_skill_and_command(self) -> None:
-        readme = (REPO / "README.md").read_text()
+    def test_the_skills_page_lists_every_skill_and_the_root_readme_links_it(self) -> None:
+        page = (REPO / "docs/skills.md").read_text()
         table = tomllib.loads((REPO / "skills/switchboard/skills.toml").read_text())
         for name, entry in table.items():
-            self.assertIn(f"[{name}](skills/{name}/)", readme)
-            self.assertIn(f"`/{entry['short'][0]}`", readme)
-        for group in ("Build", "Break & Test", "Docs & Flow", "Kits"):
-            self.assertIn(f"### {group}", readme)
+            self.assertIn(f"[{name}](../skills/{name}/)", page)
+            self.assertIn(f"`/{entry['short'][0]}`", page)
+        for group in ("Build", "Break & Test", "Docs & Flow", "Agents", "Kits"):
+            self.assertIn(f"## {group}\n", page)
+        readme = (REPO / "README.md").read_text()
+        self.assertIn("(docs/skills.md)", readme)
+        for name in re.findall(r"\]\(skills/([\w-]+)/\)", readme):
+            self.assertIn(name, table)
 
     def test_every_list_of_skills_gives_the_same_group_and_commands(self) -> None:
         def rows(path: str, pattern: str) -> dict[str, tuple[str, list[str]]]:
@@ -77,13 +81,13 @@ class Layout(unittest.TestCase):
                     out[found["name"]] = (group, re.findall(r"`/([\w-]+)`", found["commands"]))
             return out
 
-        readme, group = {}, ""
-        for line in (REPO / "README.md").read_text(encoding="utf-8").splitlines():
-            group = line[4:] if line.startswith("### ") else group
-            if match := re.match(r"\| \[([\w-]+)\]\(skills/", line):
-                readme[match[1]] = group
+        page, group = {}, ""
+        for line in (REPO / "docs/skills.md").read_text(encoding="utf-8").splitlines():
+            group = line[3:] if line.startswith("## ") else group
+            if match := re.match(r"\| \[([\w-]+)\]\(\.\./skills/", line):
+                page[match[1]] = group
         table = tomllib.loads((REPO / "skills/switchboard/skills.toml").read_text())
-        expected = {name: (readme[name], entry["short"]) for name, entry in table.items()}
+        expected = {name: (page[name], entry["short"]) for name, entry in table.items()}
         self.assertEqual(rows("docs/commands.md", r"\| (?P<group>[^|]*)\| (?P<commands>.*)\| \[(?P<name>[\w-]+)\]"), expected)
         self.assertEqual(rows("skills/switchboard/SKILL.md", r"\| (?P<group>[A-Z][^|]*) \| (?P<name>[\w-]+) \| (?P<commands>`/.*)"), expected)
         for name, (group, short) in expected.items():
