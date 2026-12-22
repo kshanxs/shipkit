@@ -96,6 +96,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- install.sh and `route.py --write` no longer overwrite a slash command you wrote when its name is also a shipkit short name (such as `.claude/commands/ui.md`): the file is kept, the installer names it with the `@` name to use instead, and the router leaves that `/` name to you (2026-12-22)
 - install.sh no longer fails when the project has skills of its own in `.claude/skills` or `.agents/skills`: in a project, `route.py --check` reports a skill missing from `skills.toml` only when shipkit installed it (2026-12-22)
 - install.sh: a re-run removes the skills it installed before and no longer ships (a copy marked `.shipkit`, or a `--link` symlink), such as the UI sweep skill after its rename, judged against every shipped skill so a partial `--skills` run keeps the rest; `install.sh --global` removes its own links to skills and commands the checkout no longer ships, on install and on `--uninstall`; nothing shipkit did not install is touched (2026-12-22)
 - fanout: `land` commits a re-chained migration and the regenerated sections with `--no-verify`, so a project's commit hook that judges a commit alone (a docs check asking a one-line `down_revision` change for a changelog line) no longer stops the landing; the landing's own checks still judge the whole branch (2026-12-03)

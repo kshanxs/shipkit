@@ -221,7 +221,7 @@ fi
 # Slash commands (Claude Code) and the AGENTS.md table, written by the installed router.
 if [ "$DRY" != 1 ]; then
   if [ "$CLAUDE" = 1 ]; then
-    python3 "$TARGET/.claude/skills/switchboard/scripts/route.py" --write >/dev/null
+    python3 "$TARGET/.claude/skills/switchboard/scripts/route.py" --write | sed -n 's/^kept /  kept /p'
     echo "  slash commands in .claude/commands/"
   fi
   if [ "$AGENTS" = 1 ]; then

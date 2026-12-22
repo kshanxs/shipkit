@@ -159,11 +159,14 @@ class Install(unittest.TestCase):
         mine = self.target / ".claude/commands/ui.md"
         mine.parent.mkdir(parents=True)
         mine.write_text("my own ui command\n")
+        broken = mine.parent / "api.md"
+        broken.symlink_to("nowhere.md")
         for _ in range(2):  # a first install and an update
             result = install(self.target, "--claude")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(mine.read_text(), "my own ui command\n")
             self.assertIn("kept .claude/commands/ui.md", result.stdout)
+            self.assertTrue(broken.is_symlink() and not broken.exists())
             self.assertIn("@suit", result.stdout)
         self.assertIn("suit-up", (mine.parent / "suit.md").read_text())
         # /ui is the user's command now, so the router does not answer it with suit-up; @ui still does.
