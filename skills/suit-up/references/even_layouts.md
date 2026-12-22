@@ -47,45 +47,16 @@ scrolls; only when a column has neither does its last card stretch.
 
 ## Measure
 
-`scripts/layout_probe.js` reads the cards of the open page in any browser tool that can evaluate JavaScript,
-and `scripts/check_layout.py` names the holes, blank cards, odd gaps, moving splits and spills. With
-Playwright, from the front end's folder:
-
-```js
-// node walk.cjs http://localhost:5173 "$SK/suit-up/scripts/layout_probe.js" /dashboard /fees ... > views.json
-const { chromium } = require('playwright')   // or playwright-core, whichever the project has
-const [web, probe, ...paths] = process.argv.slice(2)
-const source = require('node:fs').readFileSync(probe, 'utf8')
-;(async () => {
-  const browser = await chromium.launch()
-  // Signed-in pages: newContext({ storageState: 'state.json' }), once for each role.
-  const page = await (await browser.newContext({ viewport: { width: 1360, height: 900 } })).newPage()
-  const views = []
-  const read = async (label) => {
-    await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
-    await page.waitForTimeout(300)
-    views.push(await page.evaluate(`${source}; probeLayout(${JSON.stringify({ label })})`))
-  }
-  for (const path of paths) {
-    await page.goto(web + path)
-    await read(path)
-    const tabs = page.locator('main [role=tab]')
-    for (let i = 0; i < (await tabs.count()); i++) {
-      if ((await tabs.nth(i).getAttribute('aria-selected')) === 'true') continue
-      await tabs.nth(i).click()
-      await read(`${path} > ${(await tabs.nth(i).textContent()).trim()}`)
-    }
-  }
-  console.log(JSON.stringify(views))
-  await browser.close()
-})()
-```
+`scripts/walk.cjs` reads every page and tab at desktop and phone widths, and `scripts/check_layout.py` names
+the holes, blank cards, odd gaps, moving splits and spills (SKILL.md, section 1). Add a wide desktop:
 
 ```bash
+node "$SK/suit-up/scripts/walk.cjs" http://localhost:5173 /dashboard /fees --widths 1360,1920,390 > views.json
 python3 "$SK/suit-up/scripts/check_layout.py" views.json --gap 16
 ```
 
-Run it at desktop, wide and phone widths, before and after. Keep the first count: it is the proof.
+Run it before and after. Keep the first count: it is the proof. A card is a box with a border on four sides
+and rounded corners; pass `--card '<selector>'` when the project's cards are not.
 
 **What makes the numbers lie:**
 
@@ -100,7 +71,8 @@ Run it at desktop, wide and phone widths, before and after. Keep the first count
 
 - A filtered or narrowed mode, which often has its own layout code: choose a filter and measure again. Deal
   the cards that remain into the same two columns.
-- Columns too narrow for their table: names wrapping over three lines. Drop a column or give it full width.
+- Columns too narrow for their table: names wrapping over three lines (`squeeze` finds only the worst). Drop a
+  column or give it full width.
 - A toolbar that wraps one button onto a second line. Often two controls do the same thing: remove one.
 - Whether it looks right. Open the pictures. A chart that crosses into the next card in a full-page
   screenshot can be the screenshot (the page was resized for it): check it in the live page first.

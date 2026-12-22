@@ -36,8 +36,9 @@ what its row says, following that skill's own rules. Load a skill only when its 
   only measure a broken build.
 - **bug-sweep**: review the new commits (mode A); in full and launch with no new commits, sweep one
   area (mode B). Verify every finding before it is reported.
-- **suit-up**: when web front-end files changed (or the request is about the interface), audit
-  the changed screens for layout, responsive, accessibility and interaction bugs and fix them.
+- **suit-up**: when web front-end files changed (or the request is about the interface), measure
+  the changed screens at desktop and phone widths, then fix layout, responsive, accessibility and
+  interaction bugs.
 - **load-sim** and **perf-watch** together: perf-watch collects while load-sim runs, on the local
   stack and a scratch database only.
 - **ship-check**: read-only; its report is its own.

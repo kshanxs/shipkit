@@ -77,7 +77,7 @@ These are the ones to start with. The kits run the other skills for you.
 |---|---|---|
 | [profile](skills/profile/) | `/profile` | Detect what the project is (SaaS, CLI, library and more) and write `shipkit.toml`, so skills run only what fits |
 | [harden](skills/harden/) | `/harden` | Write the test first, then attack the code with hostile input, other tenants, races and replays. Every flaw becomes a failing test. |
-| [suit-up](skills/suit-up/) | `/suit`, `/ui` | Find and fix layout, responsive, accessibility and interaction bugs in a web front end |
+| [suit-up](skills/suit-up/) | `/suit`, `/ui` | Suit Up: measure every page of a web front end at desktop and phone widths, then fix its layout, responsive, accessibility and interaction bugs |
 | [ship-check](skills/ship-check/) | `/ship` | Read-only launch audit against a checklist. An item counts as done only with a real file path. |
 | [docsync](skills/docsync/) | `/docs` | The docs contract: changelog, spec and tracker change with the code, enforced by `check_docs.py` and git hooks |
 | [ketchup](skills/ketchup/) | `/ketchup` | Catch up on a thread or branch: what changed, whether the work is still needed, and every call waiting on you |

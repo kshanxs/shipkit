@@ -1,202 +1,148 @@
 ---
 name: suit-up
-description: "Audit and fix UI and UX bugs in web front ends: layout breaks (misaligned buttons, orphaned text, overflow, broken symmetry, uneven gaps between cards), responsive regressions, accessibility gaps, interactive elements that do not work, visual hierarchy errors and state that does not match. Use when the user says 'fix the UI', 'UX bug', 'layout is broken', 'button is in the wrong place', 'something looks off', 'no symmetry', 'too much space between the cards', 'audit the front end', or 'review the interface'. Follows the stack-web project profile; pairs with bug-sweep for deeper review and docsync for changelogs."
+description: "Suit Up: audit and fix UI and UX bugs in a web front end by measuring every page in a real browser at desktop and phone widths, then fixing what the numbers and a look show: text squeezed to one letter a line, a page wider than the phone, tap targets under 40 px, icon buttons with no name, tiny text, uneven cards and gaps, orphaned or misaligned controls, responsive regressions, accessibility gaps, broken interactions and state that does not match. Use when the user says 'suit up', 'fix the UI', 'UX bug', 'layout is broken', 'button is in the wrong place', 'something looks off', 'no symmetry', 'too much space between the cards', 'text wraps one letter per line', 'audit the front end' or 'review the interface'. Follows the stack-web project profile; reports through triage-report."
 ---
 
 # Suit Up
 
-Audit the visible interface for layout, responsive, accessibility and interaction bugs, fix the ones
-you find, and file shipkit feedback when a pattern is not yet in this skill.
+Measure the interface in a browser, fix what the measure and a look find, and prove the fix with the
+same measure. Run `python3 $SK/switchboard/scripts/project.py show` first (`$SK` is the skills folder
+this skill is installed in) and follow stack-web for the project's conventions and checks. Backend
+logic, API contracts and queries belong to bug-sweep and harden.
 
-Run `python3 $SK/switchboard/scripts/project.py show` first (`$SK` is the skills folder this skill is
-installed in): the profile says which front-end stack and surfaces apply. Follow stack-web for the
-project's conventions and checks.
+## 1. Measure every page
 
-## 0. What is in scope
+With the app running, from the front end's folder:
 
-| Surface | Look at |
-|---|---|
-| Web front end (Vite, React, Vue, Svelte, Tailwind, etc.) | Every `.tsx`, `.jsx`, `.vue`, `.svelte` file and every CSS/Tailwind class |
-| Responsive | `sm:`, `md:`, `lg:`, `max-sm:`, `pointer-coarse:` and any media-query equivalent |
-| Accessibility | Labels, roles, aria attributes, focus order, keyboard operability |
-| Interaction | Click targets, disabled states, loading indicators, error display |
-| Visual hierarchy | Spacing, alignment, symmetry, grouping of related elements |
+```bash
+node "$SK/suit-up/scripts/walk.cjs" http://localhost:5173 / /invoices /settings > views.json
+python3 "$SK/suit-up/scripts/check_layout.py" views.json
+```
 
-Not in scope: backend logic, API contracts, database queries (use bug-sweep or harden for those).
+- walk.cjs opens each path at 1360 px and as a 390 px phone with touch (`--widths 1360,768,390,360` for
+  more), reads it as it loads, again with its collapsed sections open (`<details>`, accordion buttons),
+  and once for each tab in `main`. `--state state.json` signs in (Playwright's `storageState`, one run
+  for each role).
+- It loads the project's own Playwright. When the project has none, install `playwright` in a scratch
+  folder outside the project, using a browser build already in the Playwright cache, and run it from
+  there.
+- In another browser tool: open the collapsed sections, then evaluate `scripts/layout_probe.js`
+  followed by `probeLayout({ label })` at each width, and pass the results to check_layout.py.
+- Measure before you change anything and keep that count: it is the proof. Give check_layout.py every
+  view at once. It judges gaps across pages of the same width and lists a finding seen on several
+  views once.
 
-## 1. Audit checklist
+| Kind | What it measured | Fix |
+|---|---|---|
+| `squeeze` | 20+ characters in a box under 110 px wide, over 3 lines: fixed-width siblings left the text no room | Its own line on a phone (section 3) |
+| `wide` | The page scrolls sideways (it names what sticks out), or a phone lays the page out wider than its screen | `min-w-0 wrap-anywhere` on the flex child, `max-w-full`, `overflow-x-auto` on a table's wrapper; the viewport tag |
+| `tap` | On touch, a control under 40 x 40 px. A checkbox counts with its label; a link inside a sentence is exempt | `min-h-10 min-w-10`, or `pointer-coarse:` to keep the desktop dense |
+| `unnamed` | A button, link or field a screen reader announces with no name | `aria-label`, a `<label>` or visible text; `aria-hidden="true"` on the icon |
+| `tiny` | Text under 13 px on a phone | 13 px or more |
+| `hole`, `blank`, `gap`, `split`, `spill` | Uneven cards: a hole under a short card, a card half empty, odd gaps, a column line that moves, a chart outside its card | [references/even_layouts.md](references/even_layouts.md): one gap, two columns that end together |
 
-Run every item below against the changed files and the pages they affect. Focus first on the
-viewport widths the project targets (usually 375 px phone, 768 px tablet, 1280 px desktop). When a
-browser is available, look at the real page at those widths instead of reasoning from the code.
+The numbers lie when the page is not what a person sees:
 
-### A. Layout and grouping
+- A page that failed or answered an error is measured as it is. walk.cjs prints each error status, and
+  check_layout.py lists the views with no cards.
+- With too little data nothing squeezes, spills or leaves a hole. Seed long, real values (seedbed), then
+  also try one row and none.
+- When a finding is wrong (text it could not see, a pane that scrolls), fix the measure, and say so when
+  you compare the counts.
 
-- **Sibling confusion:** a status text, badge or label and its action button are separate siblings
-  in a flex or grid container but should be grouped. They end up far apart, with the text on one
-  side and the button on the other, breaking visual symmetry.
-  - *Fix:* wrap them in one flex container with a gap (`flex items-center gap-2`) so they move as
-    one unit.
-- **Orphaned elements:** a label, chip or icon that is not inside the same flex row as the element
-  it describes. Common in page headers, section and card titles, and dialog footers.
-- **Flex overflow:** a long word (URL, error, machine name) without `break-words`, `truncate` or
-  `min-w-0` on its container pushes the layout wider than the viewport.
-- **Grid gaps:** a grid item missing `min-w-0` lets long content stretch the column; a cell missing
-  `px-*` padding sits flush against the border.
-- **Misaligned baselines:** text and controls that should sit on the same baseline have mismatched
-  `mt-*`, `py-*` or font sizes.
+## 2. Look at what it cannot measure
 
-- **Uneven cards:** a hole under a short card, a card stretched half empty, gaps that differ between
-  pages, or a line between columns that moves from row to row. Reported as "too much space" or "no
-  symmetry". Do not answer it with padding: read [references/even_layouts.md](references/even_layouts.md),
-  measure every page, and give the page one gap and two equal columns that end together.
+Open the screenshots at each width, or the live page, and check:
 
-### B. Buttons and controls
+- **Grouping:** a status text and its button as separate children of a `justify-between` row end up at
+  opposite edges. Wrap them in one `flex items-center gap-2`. The same goes for a label, chip or icon
+  outside the row of the thing it describes, in headers, card titles and dialog footers.
+- **Button rows:** groups that do not balance; a dialog footer that is not `flex flex-wrap justify-end
+  gap-2`; a toolbar that wraps one button onto a second line (often two controls do the same thing:
+  remove one).
+- **Alignment:** text and controls that should share a baseline but have different `mt-*`, `py-*` or
+  font sizes.
+- **States:** a ghost button lost on a dark surface; a disabled state that is invisible or looks
+  enabled; an async action with no spinner; an error, warning or success shown by colour alone.
+- **Breakpoints:** every `hidden`, `sm:table-cell` and `max-sm:*` shows and hides the right thing at
+  each width; a dialog fits a phone (`w-full max-w-*`) and clears the safe area.
+- **Accessibility beyond names:** radios inside `role="radiogroup"` carry `role="radio"` and
+  `aria-checked`; `aria-expanded` follows its panel; Tab order follows the visual order, and Tab and
+  Enter reach and use every control.
+- **Data states:** an empty filtered list says why ("No items match", "Clear filters"); an API error
+  shows where the action happened; "just now" re-reads the server.
+- **Modes:** a filter or a narrowed mode often has its own layout code. Choose one and measure again.
 
-- **Button bar asymmetry:** N buttons on the left, M on the right, no logical grouping. The row
-  looks unbalanced.
-- **Ghost buttons on dark backgrounds:** ghost buttons (muted text, no fill until hover) blend into
-  dark surfaces. Check contrast on every theme.
-- **Disabled state visibility:** a disabled button should still look clickable but muted, not
-  invisible or identical to its enabled state.
-- **Loading state:** an async action must show a spinner; a button that does nothing during the
-  wait feels broken.
-- **Touch target size:** every interactive element is at least 40 x 40 px on touch devices
-  (`pointer-coarse:`). Check `h-8` on a phone: it is 32 px, too small.
+## 3. Fixes to copy
 
-### C. Responsive
-
-- **Mobile overflow:** horizontal scroll where there should be wrapping or stacking. Check
-  `flex-wrap`, `overflow-x-auto` and `min-w-0` on flex children.
-- **Hidden columns:** a `<col className="hidden">` that should be visible at a breakpoint, or one
-  that is still visible when it should be hidden. Verify every `hidden`, `sm:table-cell`,
-  `xl:table-cell`, `max-sm:*` class.
-- **Font and tap sizes:** text smaller than 13 px on mobile; tap targets smaller than 40 px.
-- **Dialogs and drawers:** a dialog wider than the viewport, or a drawer that covers the system
-  navigation bar. Check `w-full`, `max-w-*` and safe-area insets.
-
-### D. Accessibility
-
-- **Clickable elements without labels:** an icon button without `aria-label` or visible text. Screen
-  readers announce nothing.
-- **Checkboxes without labels:** a checkbox without an `<label>` or `aria-label`.
-- **Role mismatches:** `role="radiogroup"` without `role="radio"` children, `aria-checked` missing
-  on the radio buttons, or `aria-expanded` not toggling with the element it controls.
-- **Focus order:** keyboard navigation jumps to an unexpected element. Check that `tabIndex` and
-  DOM order match the visual order.
-- **Color-only meaning:** error, warning or success conveyed only by color, with no icon or text.
-
-### E. State and feedback
-
-- **Empty states:** a filtered list shows nothing but does not say why. Add "No items match" or
-  "Clear filters".
-- **Error display:** an error from an API call is not shown, or is shown in the wrong place.
-- **Stale data:** a timestamp says "just now" after a refresh did not re-read from the server.
-
-## 2. Common fixes (copy these patterns)
-
-### Group a status label with its button
+Long text in a row of fixed-width parts (`squeeze`):
 
 ```tsx
-{/* Before: broken symmetry: label floats left, button floats right */}
-<span className="text-xs text-muted">Synced 2 min ago</span>
-<Button onClick={sync}>Sync</Button>
+{/* Before: on a phone the fixed parts take the row and the text gets 0 px, one letter a line */}
+<li className="flex items-start gap-2">
+  <span className="w-32 shrink-0">{term}</span>
+  <Badge className="shrink-0">{status}</Badge>
+  <span className="min-w-0 flex-1">{reference}</span>
+  <time className="shrink-0">{time}</time>
+</li>
 
-{/* After: grouped, moves together */}
+{/* After: on a narrow screen the text takes a full-width line of its own */}
+<li className="flex flex-wrap items-start gap-2">
+  <span className="w-32 shrink-0">{term}</span>
+  <Badge className="shrink-0">{status}</Badge>
+  <span className="min-w-0 flex-1 max-sm:order-last max-sm:basis-full">{reference}</span>
+  <time className="shrink-0">{time}</time>
+</li>
+```
+
+A long word that pushes the page wide (`wide`): the flex or grid child itself gets the fix, since
+`min-w-0` on its parent does not let it shrink.
+
+```tsx
+<div className="flex items-center gap-2">
+  <span className="min-w-0 wrap-anywhere">{longErrorMessage}</span>
+</div>
+```
+
+An icon button (`unnamed`):
+
+```tsx
+<button onClick={toggle} aria-label="Close"><X aria-hidden="true" /></button>
+```
+
+A status label grouped with its button:
+
+```tsx
 <span className="flex flex-wrap items-center gap-2">
   <span className="text-xs text-muted">Synced 2 min ago</span>
   <Button onClick={sync}>Sync</Button>
 </span>
 ```
 
-### Even out cards side by side
-
-```tsx
-{/* Before: the shorter card leaves a hole, and the next row splits somewhere else */}
-<div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-  <TrendCard />
-  <AlertsCard />
-</div>
-
-{/* After: two equal columns; each column's spare height goes to its chart or scrolling list */}
-<Pair
-  left={[<TrendCard key="trend" />]}
-  right={[<AlertsCard key="alerts" />, <PaymentsChart key="payments" />]}
-/>
-```
-
-`Pair` is a small shared component to add to the project; its CSS is in
+Cards side by side that end together: the `Pair` component and its CSS in
 [references/even_layouts.md](references/even_layouts.md).
 
-### Prevent text overflow in flex
+## 4. Prove the fix
 
-```tsx
-{/* Before */}
-<div className="flex items-center gap-2">
-  <span>{longErrorMessage}</span>
-</div>
+1. Run walk.cjs and check_layout.py again at the same widths. The count goes down and nothing new
+   appears. Give both counts.
+2. The project's typecheck, lint and tests, as stack-web runs them.
+3. A line under `## [Unreleased]` in the package's `CHANGELOG.md`, then
+   `python3 "$SK/docsync/scripts/check_docs.py" --changed`.
+4. Give what you found, fixed and left open to triage-report, with a file link or a screenshot for
+   each. In `/break` it goes into that run's one report.
 
-{/* After */}
-<div className="flex min-w-0 items-center gap-2">
-  <span className="break-words">{longErrorMessage}</span>
-</div>
-```
+## 5. A bug this skill does not know
 
-### Align a dialog footer
-
-```tsx
-{/* Before: the footer is not a flex row, so the buttons stack or hug the left edge */}
-<div className="mt-4">
-  <Button onClick={cancel}>Cancel</Button>
-  <Button variant="primary" onClick={submit}>Save</Button>
-</div>
-
-{/* After: one row, actions on the right, wrapping on a narrow screen */}
-<div className="mt-4 flex flex-wrap justify-end gap-2">
-  <Button onClick={cancel}>Cancel</Button>
-  <Button variant="primary" onClick={submit}>Save</Button>
-</div>
-```
-
-### Accessible icon button
-
-```tsx
-{/* Before */}
-<button onClick={toggle}><X /></button>
-
-{/* After */}
-<button onClick={toggle} aria-label="Close"><X aria-hidden="true" /></button>
-```
-
-## 3. Checking your fix
-
-1. **Checks:** the project's typecheck, lint and tests, as stack-web runs them; no new errors.
-2. **Visual:** open the page at every breakpoint (phone, tablet, desktop; with no browser, think through each one). Does the fix hold at
-   375 px? Does it wrap sensibly at 768 px? For a page of cards, run `scripts/layout_probe.js` in it and
-   `python3 "$SK/suit-up/scripts/check_layout.py"` on the result, before and after.
-3. **Keyboard:** can every interactive element be reached and activated with Tab + Enter?
-4. **Changelog:** add a line under `## [Unreleased]` (`### Fixed` or `### Added`) in the package's
-   `CHANGELOG.md`.
-5. **Docsync:** run `python3 "$SK/docsync/scripts/check_docs.py" --changed` and fix what it reports.
-6. **Report:** give what you found, fixed and left open to triage-report, with a file link or a
-   screenshot for each. In `/break` it goes into that run's one report.
-
-## 4. When you find a new UI/UX pattern
-
-This skill is a living document. When you fix a bug whose root cause is not listed above:
-
-1. Add the pattern to section 2 with a Before / After example.
-2. If the checklist is missing the symptom, add it to section 1.
-3. Draft shipkit feedback so the skill improves for everyone, following the shipkit-feedback skill:
+Draft shipkit feedback so the skill learns it: a check for check_layout.py when a number can show it,
+otherwise a line in section 2 and a fix in section 3. Do not edit the installed copy, since the next
+install replaces it. Filing follows shipkit-feedback's consent rules.
 
 ```bash
-F="python3 $SK/shipkit-feedback/scripts/feedback.py"
-$F draft --skill suit-up \
-    --title "<the new pattern>" \
-    --happened "<generic description of the symptom>" \
-    --lesson "<the rule>" \
-    --change "Add the pattern to skills/suit-up/SKILL.md, section 2 (or the symptom to section 1)"
+python3 "$SK/shipkit-feedback/scripts/feedback.py" draft --skill suit-up \
+    --title "<the pattern>" --happened "<the symptom, in generic terms>" \
+    --lesson "<the rule>" --change "<the check or line to add to skills/suit-up>"
 ```
 
-`draft` refuses project names, private paths, secrets and skills from other packs; if it does,
-rewrite the draft in generic terms. Filing follows shipkit-feedback's consent rules.
+`draft` refuses project names, private paths, secrets and other packs' skills. If it does, rewrite the
+draft in generic terms.
