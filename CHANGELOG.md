@@ -6,6 +6,7 @@ All notable changes to shipkit. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- t3-cerebro: the research guide says how to build a coding score when the index publishes none, and to score every effort level (2026-12-22)
 - README lists the kits and the main skills; every skill is in the new docs/skills.md (2026-12-22)
 - kits: `/break` runs ui-sweep for a request such as "fix the settings page layout" and harden for one about a Dockerfile, with nothing changed yet; the kit texts name every stack skill, ui-sweep and t3-cerebro (2026-12-22)
 - skills that the docs said were connected now are: stack-cli and stack-container finish with docsync, ui-sweep reports through triage-report, stack-native names wire-api, kit-build lists stack-container, and the switchboard's command table covers every skill; a test keeps the groups and commands in step across the README, docs/commands.md, the skill READMEs and the router (2026-12-22)
