@@ -138,6 +138,23 @@ class Install(unittest.TestCase):
         self.assertEqual(names, SKILLS)
         self.assertFalse(old.exists())
 
+    def test_a_project_with_its_own_skill_installs_and_the_check_still_catches_ours(self) -> None:
+        for layout, args in ((".claude", ["--claude"]), (".agents", ["--all", "--link"])):
+            with self.subTest(layout), tempfile.TemporaryDirectory() as folder:
+                target = Path(folder)
+                mine = target / layout / "skills/my-skill/SKILL.md"
+                mine.parent.mkdir(parents=True)
+                mine.write_text("---\nname: my-skill\ndescription: mine\n---\n")
+                result = install(target, *args)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(mine.read_text(), "---\nname: my-skill\ndescription: mine\n---\n")
+                # A skill shipkit put there that the router does not know is still an error.
+                (mine.parent / ".shipkit").write_text("shipkit 0\n")
+                route = target / layout / "skills/switchboard/scripts/route.py"
+                done = subprocess.run([sys.executable, str(route), "--check"], capture_output=True, text=True)
+                self.assertEqual(done.returncode, 1)
+                self.assertIn("my-skill: a skill with no entry", done.stdout)
+
     def test_an_existing_config_is_kept_and_unknown_skills_are_refused(self) -> None:
         (self.target / "shipkit.toml").write_text("# mine\n")
         install(self.target, "--claude")
