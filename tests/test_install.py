@@ -155,6 +155,32 @@ class Install(unittest.TestCase):
                 self.assertEqual(done.returncode, 1)
                 self.assertIn("my-skill: a skill with no entry", done.stdout)
 
+    def test_a_slash_command_the_user_wrote_is_kept_and_named(self) -> None:
+        mine = self.target / ".claude/commands/ui.md"
+        mine.parent.mkdir(parents=True)
+        mine.write_text("my own ui command\n")
+        for _ in range(2):  # a first install and an update
+            result = install(self.target, "--claude")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(mine.read_text(), "my own ui command\n")
+            self.assertIn("kept .claude/commands/ui.md", result.stdout)
+            self.assertIn("@suit", result.stdout)
+        self.assertIn("suit-up", (mine.parent / "suit.md").read_text())
+        # /ui is the user's command now, so the router does not answer it with suit-up; @ui still does.
+        script = self.target / ".claude/skills/switchboard/scripts/route.py"
+        ask = lambda text: subprocess.run([sys.executable, str(script), text], capture_output=True, text=True).stdout  # noqa: E731
+        self.assertNotIn("suit-up", ask("/ui do it"))
+        self.assertIn("suit-up", ask("@ui do it"))
+
+    def test_an_outdated_generated_command_is_still_updated(self) -> None:
+        install(self.target, "--claude")
+        command = self.target / ".claude/commands/ui.md"
+        fresh = command.read_text()
+        command.write_text(fresh + "old text\n")
+        result = install(self.target, "--claude")
+        self.assertEqual(command.read_text(), fresh)
+        self.assertNotIn("kept", result.stdout)
+
     def test_an_existing_config_is_kept_and_unknown_skills_are_refused(self) -> None:
         (self.target / "shipkit.toml").write_text("# mine\n")
         install(self.target, "--claude")
