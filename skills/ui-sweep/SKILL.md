@@ -1,6 +1,6 @@
 ---
 name: ui-sweep
-description: "Audit and fix UI and UX bugs in web front ends: layout breaks (misaligned buttons, orphaned text, overflow, broken symmetry), responsive regressions, accessibility gaps, interactive elements that do not work, visual hierarchy errors and state that does not match. Use when the user says 'fix the UI', 'UX bug', 'layout is broken', 'button is in the wrong place', 'something looks off', 'audit the front end', or 'review the interface'. Follows the stack-web project profile; pairs with bug-sweep for deeper review and docsync for changelogs."
+description: "Audit and fix UI and UX bugs in web front ends: layout breaks (misaligned buttons, orphaned text, overflow, broken symmetry, uneven gaps between cards), responsive regressions, accessibility gaps, interactive elements that do not work, visual hierarchy errors and state that does not match. Use when the user says 'fix the UI', 'UX bug', 'layout is broken', 'button is in the wrong place', 'something looks off', 'no symmetry', 'too much space between the cards', 'audit the front end', or 'review the interface'. Follows the stack-web project profile; pairs with bug-sweep for deeper review and docsync for changelogs."
 ---
 
 # UI sweep
@@ -45,6 +45,11 @@ browser is available, look at the real page at those widths instead of reasoning
   `px-*` padding sits flush against the border.
 - **Misaligned baselines:** text and controls that should sit on the same baseline have mismatched
   `mt-*`, `py-*` or font sizes.
+
+- **Uneven cards:** a hole under a short card, a card stretched half empty, gaps that differ between
+  pages, or a line between columns that moves from row to row. Reported as "too much space" or "no
+  symmetry". Do not answer it with padding: read [references/even_layouts.md](references/even_layouts.md),
+  measure every page, and give the page one gap and two equal columns that end together.
 
 ### B. Buttons and controls
 
@@ -104,6 +109,25 @@ browser is available, look at the real page at those widths instead of reasoning
 </span>
 ```
 
+### Even out cards side by side
+
+```tsx
+{/* Before: the shorter card leaves a hole, and the next row splits somewhere else */}
+<div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+  <TrendCard />
+  <AlertsCard />
+</div>
+
+{/* After: two equal columns; each column's spare height goes to its chart or scrolling list */}
+<Pair
+  left={[<TrendCard key="trend" />]}
+  right={[<AlertsCard key="alerts" />, <PaymentsChart key="payments" />]}
+/>
+```
+
+`Pair` is a small shared component to add to the project; its CSS is in
+[references/even_layouts.md](references/even_layouts.md).
+
 ### Prevent text overflow in flex
 
 ```tsx
@@ -148,7 +172,8 @@ browser is available, look at the real page at those widths instead of reasoning
 
 1. **Checks:** the project's typecheck, lint and tests, as stack-web runs them; no new errors.
 2. **Visual:** open the page at every breakpoint (phone, tablet, desktop; with no browser, think through each one). Does the fix hold at
-   375 px? Does it wrap sensibly at 768 px?
+   375 px? Does it wrap sensibly at 768 px? For a page of cards, run `scripts/layout_probe.js` in it and
+   `python3 "$SK/ui-sweep/scripts/check_layout.py"` on the result, before and after.
 3. **Keyboard:** can every interactive element be reached and activated with Tab + Enter?
 4. **Changelog:** add a line under `## [Unreleased]` (`### Fixed` or `### Added`) in the package's
    `CHANGELOG.md`.

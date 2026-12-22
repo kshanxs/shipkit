@@ -152,7 +152,7 @@ with = ["triage-report"]
 
 [ui-sweep]
 short = ["ui"]
-summary = "Audit and fix UI and UX bugs: layout breaks, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
+summary = "Audit and fix UI and UX bugs: layout breaks, uneven cards and gaps, misaligned buttons, orphaned text, overflow, responsive regressions, accessibility gaps and broken interactions"
 triggers = [
   '\bfix (the )?(\w+ ){0,3}(ui|ux|layout|interface|frontend)\b',
   '\b(ui|ux) (bug|issue|fix|broken|regression)\b',
@@ -163,6 +163,7 @@ triggers = [
   '\breview (the )?(ui|ux|interface)\b',
   '\bpanel (is )?(too )?wide\b|\boverflow\b.*\b(frontend|ui|panel|dialog)\b',
   '\bsymmetr(y|ical)\b',
+  '\b(space|gaps?|spacing) between (the )?(\w+ )?(cards|panels|tiles|sections)\b|\buneven (cards|columns|gaps|spacing|layout)\b',
   '\baccessibility (audit|fix|check|a11y)\b',
   '\bkeyboard (navigat|operab)',
 ]
