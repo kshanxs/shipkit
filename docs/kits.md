@@ -8,6 +8,18 @@ A kit runs a group of skills in order. It plans every step first, and each step 
 
 ## The kits
 
+```mermaid
+flowchart LR
+    feature(["/feature"]) --> build["/build"] --> brk["/break"] --> flow["/flow"]
+
+    classDef b fill:#1d4ed8,color:#fff,stroke:#1d4ed8
+    classDef t fill:#b91c1c,color:#fff,stroke:#b91c1c
+    classDef f fill:#047857,color:#fff,stroke:#047857
+    class build b
+    class brk t
+    class flow f
+```
+
 | Kit | Command | Steps |
 |---|---|---|
 | `kit-build` | `/build` | `handoff` and `open-loops`, then `fanout` for parallel work, then each stack skill the work touches. `wire-api` runs when an API and a screen both change, and `seedbed` when the data model changes. A stack's failing tests stop the kit. |

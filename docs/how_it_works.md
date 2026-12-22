@@ -21,39 +21,25 @@ the report read.
 
 ```mermaid
 flowchart LR
-    stacks["stack skills"] --> docs["docsync"]
-    wire["wire-api"] -- "tracker status" --> docs
-    harden["harden"] -- "attack log" --> docs
-    harden -- "test matrix" --> sweep["bug-sweep"]
-    harden -- "test matrix" --> load["load-sim"]
-    load --> perf["perf-watch"]
-    sweep --> triage["triage-report"]
-    perf -- "stats.md" --> triage
-    ui["ui-sweep"] --> triage
-    fan["fanout"] -- "reserves numbers" --> loops["open-loops"]
-    fan -- "lands with checks" --> docs
-    cruc["crucible"] --> fan
-    docs <--> fmap["feature-map"]
-    ketch["ketchup"] -. "reads" .-> hand["handoff"]
+    stacks[stack skills] --> docsync
+    fanout --> docsync
+    harden --> docsync
+    harden --> sweep[bug-sweep] --> triage[triage-report]
+    harden --> load[load-sim] --> perf[perf-watch] --> triage
+    ui[ui-sweep] --> triage
+    docsync <--> fmap[feature-map]
+
+    classDef b fill:#1d4ed8,color:#fff,stroke:#1d4ed8
+    classDef t fill:#b91c1c,color:#fff,stroke:#b91c1c
+    classDef f fill:#047857,color:#fff,stroke:#047857
+    class stacks,fanout b
+    class harden,sweep,load,perf,triage,ui t
+    class docsync,fmap f
 ```
 
 ## How the switchboard routes a message
 
 A `/command` or `@command` calls one skill. Any other message is matched against the trigger phrases
 and file paths in [skills.toml](../skills/switchboard/skills.toml), which suggest up to four skills.
-
-```mermaid
-sequenceDiagram
-    actor You
-    participant Hook as switchboard hook
-    participant Route as route.py
-    participant Prof as project.py
-    participant Agent
-    You->>Hook: "/harden the checkout endpoint"
-    Hook->>Route: commands, phrases, changed paths
-    Route-->>Hook: harden, stack-backend, docsync
-    Hook->>Prof: read shipkit.toml
-    Prof-->>Hook: saas, multi-tenant, payments
-    Hook-->>Agent: skills to load and traits that apply
-    Agent-->>You: failing test, fix, output, docs
-```
+The hook also reads the project traits from `shipkit.toml` and passes them to the agent with
+the suggested skills.
