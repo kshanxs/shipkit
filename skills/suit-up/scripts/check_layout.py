@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Find uneven card layouts in what layout_probe.js read from a page.
+Find layout and phone bugs in what layout_probe.js read from a page (walk.cjs reads every page).
 
     check_layout.py views.json [more.json ...] [--gap 16] [--json]
     ... | check_layout.py -
@@ -9,12 +9,18 @@ Each file holds one view, a list of views, or one view a line. What it reports f
 
   hole     empty page under a card that ends before its neighbour does
   blank    a card stretched well past its own content
-  gap      a space between two cards that is not the usual one (--gap, else the most common in the run,
-           so give it every page at once: each page alone looks consistent with itself)
+  gap      a space between two cards that is not the usual one at that width (--gap, else the most
+           common in the run, so give it every page at once: each page alone looks consistent with itself)
   split    two cards side by side that part at a different place from the rows above
   spill    a chart, table or image drawn outside its card
+  wide     a page that scrolls sideways, or a phone page laid out wider than the screen
+  squeeze  20 or more characters in a box under 110 px wide, more than 3 lines tall
+  unnamed  a button, link or field a screen reader announces with no name
+  tap      on a touch screen or a phone, a control under 40 x 40 px
+  tiny     on a phone, text under 13 px
 
-Exit code: 0 even, 1 uneven, 2 nothing usable to read. It judges measurements only: look at the pages too.
+The same finding on several views is reported once, with the other views named. Exit code: 0 nothing
+found, 1 findings, 2 nothing usable to read. It judges measurements only: look at the pages too.
 """
 
 from __future__ import annotations
@@ -30,6 +36,10 @@ BLANK_SHARE = 0.22
 FAR = 41  # two cards further apart than this are separate groups, not neighbours
 COLUMN = 240  # narrower cards are tiles, whose rows may split anywhere
 TALL = 130
+PHONE = 600  # narrower views are phones
+TAP = 40  # px a side for a control on a touch screen
+TINY = 13  # px
+SQUEEZE_CHARS, SQUEEZE_WIDTH, SQUEEZE_LINES = 20, 110, 3
 
 
 def across(a: dict, b: dict) -> int:
@@ -104,19 +114,78 @@ def spills(view: dict) -> list[dict]:
     ]
 
 
-def judge(views: list[dict], gap: int | None = None) -> tuple[int | None, list[dict]]:
-    """The gap used, and the findings of each view."""
+def listed(items: list[dict], field: str = "name", shown: int = 3) -> str:
+    names = ", ".join(f'"{item[field]}"' for item in items[:shown])
+    return names + (f" and {len(items) - shown} more" if len(items) > shown else "")
+
+
+def grouped(kind: str, items: list[dict], key, head, field: str = "name") -> list[dict]:
+    """One finding for each kind of thing (a size, a font size), not one for each of its copies."""
+    groups: dict = {}
+    for item in items:
+        groups.setdefault(key(item), []).append(item)
+    return [{"kind": kind, "note": f"{head(k, group)}: {listed(group, field)}"} for k, group in groups.items()]
+
+
+def wide(view: dict) -> list[dict]:
+    found = []
+    client, scroll, screen = view.get("client", 0), view.get("scroll", 0), view.get("screen", 0)
+    if client and scroll > client + 1:
+        past = ", ".join(f'{p["name"]} to {p["r"]} px' for p in view.get("past", []))
+        found.append({"kind": "wide", "note": f"page {scroll} px wide in a {client} px window" + (f"; past the edge: {past}" if past else "")})
+    if view.get("touch") and screen and client > screen + 1:
+        note = f'laid out {client} px wide on a {screen} px screen: no <meta name="viewport" content="width=device-width, initial-scale=1">'
+        found.append({"kind": "wide", "note": note})
+    return found
+
+
+def squeezed(view: dict) -> list[dict]:
+    texts = [t for t in view.get("texts", []) if t["chars"] >= SQUEEZE_CHARS and t["w"] < SQUEEZE_WIDTH and t["lines"] > SQUEEZE_LINES]
+    return grouped("squeeze", texts, lambda t: t["w"], lambda w, group: f'text {w} px wide, up to {max(t["lines"] for t in group)} lines')
+
+
+def unnamed(view: dict) -> list[dict]:
+    bare = [c for c in view.get("controls", []) if not c["name"]]
+    return grouped("unnamed", bare, lambda c: c["what"], lambda what, group: f"{len(group)} {what} with no name, near", field="near")
+
+
+def taps(view: dict) -> list[dict]:
+    if not view.get("touch") and view.get("width", PHONE) >= PHONE:
+        return []
+    small = [{**c, "name": c["name"] or c["what"]} for c in view.get("controls", []) if min(c["w"], c["h"]) < TAP]
+    return grouped("tap", small, lambda c: (c["w"], c["h"]), lambda size, _: f"{size[0]} x {size[1]} px, under {TAP} x {TAP}")
+
+
+def tiny(view: dict) -> list[dict]:
+    if view.get("width", PHONE) >= PHONE:
+        return []
+    small = [t for t in view.get("texts", []) if t["px"] < TINY]
+    return grouped("tiny", small, lambda t: t["px"], lambda px, _: f"{px:g} px text on a phone, under {TINY}")
+
+
+def judge(views: list[dict], gap: int | None = None) -> tuple[dict[int, int | None], list[dict]]:
+    """The gap used at each width, and the findings of each view."""
     between = [spaces(view) for view in views]
-    if gap is None:
-        common = Counter(space["px"] for one in between for space in one).most_common(1)
-        gap = common[0][0] if common else None
-    report = []
+    counts: dict[int, Counter] = {}
     for view, one in zip(views, between, strict=True):
-        odd = [
-            {"kind": "gap", "note": f'{s["px"]} px, not {gap}, {s["note"]}'} for s in one if gap is not None and abs(s["px"] - gap) > 1
-        ]
-        report.append({"label": view["label"], "found": [*holes(view), *blanks(view), *splits(view), *spills(view), *odd]})
-    return gap, report
+        counts.setdefault(view.get("width", 0), Counter()).update(space["px"] for space in one)
+    gaps: dict[int, int | None] = {}
+    for width, count in counts.items():
+        common = count.most_common(1)
+        gaps[width] = gap if gap is not None else (common[0][0] if common else None)
+    report, first = [], {}
+    for view, one in zip(views, between, strict=True):
+        usual = gaps[view.get("width", 0)]
+        odd = [{"kind": "gap", "note": f'{s["px"]} px, not {usual}, {s["note"]}'} for s in one if usual is not None and abs(s["px"] - usual) > 1]
+        found = []
+        for finding in [*holes(view), *blanks(view), *splits(view), *spills(view), *odd, *wide(view), *squeezed(view), *unnamed(view), *taps(view), *tiny(view)]:
+            seen = first.setdefault((finding["kind"], finding["note"]), finding)
+            if seen is finding:
+                found.append(finding)
+            else:
+                seen.setdefault("also", []).append(view["label"])
+        report.append({"label": view["label"], "found": found})
+    return gaps, report
 
 
 def read(text: str) -> list[dict]:
@@ -151,22 +220,30 @@ def main(argv: list[str] | None = None) -> int:
     if not views:
         print("no views to check", file=sys.stderr)
         return 2
-    gap, report = judge(views, args.gap)
+    gaps, report = judge(views, args.gap)
     total = sum(len(view["found"]) for view in report)
-    # A page that failed to load has no cards and would otherwise pass as even.
+    # A page of cards that failed to load has none and would otherwise pass as even.
     empty = [view["label"] for view in views if not view["boxes"]]
     if args.json:
-        print(json.dumps({"gap": gap, "total": total, "no_cards": empty, "views": report}, indent=2))
+        print(json.dumps({"gap": gaps, "total": total, "no_cards": empty, "views": report}, indent=2))
         return 1 if total else 0
     for view in sorted(report, key=lambda one: -len(one["found"])):
         if view["found"]:
             print(view["label"])
             for one in view["found"]:
-                print(f"  {one['kind']:<6} {one['note']}")
+                also = one.get("also", [])
+                more = f" and {len(also) - 3} more" if len(also) > 3 else ""
+                print(f"  {one['kind']:<7} {one['note']}" + (f" (also on {', '.join(also[:3])}{more})" if also else ""))
     if empty:
-        print(f"no cards on: {', '.join(empty)} (did it load?)")
+        more = f" and {len(empty) - 5} more" if len(empty) > 5 else ""
+        print(f"no cards on: {', '.join(empty[:5])}{more} (a page of cards that shows none did not load)")
     uneven = sum(1 for view in report if view["found"])
-    print(f"{total} findings in {uneven} of {len(report)} views; usual gap {gap if gap is not None else 'unknown'} px")
+    known = {width: gap for width, gap in gaps.items() if gap is not None}
+    if len(set(known.values())) > 1:
+        usual = ", ".join(f"{gap} px at {width} px wide" for width, gap in sorted(known.items(), reverse=True))
+    else:
+        usual = f"{next(iter(known.values()))} px" if known else "unknown"
+    print(f"{total} findings in {uneven} of {len(report)} views; usual gap {usual}")
     return 1 if total else 0
 
 

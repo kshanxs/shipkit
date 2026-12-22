@@ -22,7 +22,7 @@ Every skill and kit, by group. For aliases, see [Slash commands](commands.md).
 | [bug-sweep](../skills/bug-sweep/) | `/sweep` | Review new commits or sweep a branch for leaks, races and permission gaps, and reproduce each finding before reporting it |
 | [load-sim](../skills/load-sim/) | `/load` | Simulate many tenants of real traffic, with cross-tenant probes and thresholds that pass or fail the run |
 | [perf-watch](../skills/perf-watch/) | `/perf` | Collect latency, slow and N+1 queries, pool, CPU and memory while a load run goes, written to `stats.md` |
-| [ui-sweep](../skills/ui-sweep/) | `/ui` | Find and fix layout, responsive, accessibility and interaction bugs in a web front end |
+| [suit-up](../skills/suit-up/) | `/suit`, `/ui` | Suit Up: measure every page of a web front end at desktop and phone widths, then fix its layout, responsive, accessibility and interaction bugs |
 | [triage-report](../skills/triage-report/) | `/triage` | Turn a sweep or load run into one severity-ranked report with evidence, repro steps and a fix per issue |
 | [ship-check](../skills/ship-check/) | `/ship` | Read-only launch audit against a checklist. An item counts as done only with a real file path. |
 
@@ -60,7 +60,7 @@ A kit runs a group in order and skips what does not apply. [How kits decide](kit
 | Kit | Command | What it runs |
 |---|---|---|
 | [kit-build](../skills/kit-build/) | `/build` | `handoff` and `open-loops`, then only the stack skills the work touches. A stack's failing tests stop the kit. |
-| [kit-break](../skills/kit-break/) | `/break` | `quick`: harden, sweep, UI sweep, triage. `full` adds load and perf stats. `launch` adds the launch audit. |
+| [kit-break](../skills/kit-break/) | `/break` | `quick`: harden, sweep, Suit Up, triage. `full` adds load and perf stats. `launch` adds the launch audit. |
 | [kit-flow](../skills/kit-flow/) | `/flow` | Close a session with docs, feature map, open questions and a handoff row. `/flow start` opens the next. |
 | [kit-feature](../skills/kit-feature/) | `/feature` | A feature from request to recorded: `/build`, then `/break`, then `/flow` |
 | [autopilot](../skills/autopilot/) | `/shipkit` | Say "run shipkit". It reads the repo, runs what fits now and says what it skipped and why. |

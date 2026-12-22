@@ -23,7 +23,7 @@ flowchart LR
 | Kit | Command | Steps |
 |---|---|---|
 | `kit-build` | `/build` | `handoff` and `open-loops`, then `fanout` for parallel work, then each stack skill the work touches. `wire-api` runs when an API and a screen both change, and `seedbed` when the data model changes. A stack's failing tests stop the kit. |
-| `kit-break` | `/break` | `quick` (default): `harden`, `bug-sweep`, `ui-sweep` when web files changed, and `triage-report`. `full` adds `load-sim` and `perf-watch`. `launch` adds `ship-check`. |
+| `kit-break` | `/break` | `quick` (default): `harden`, `bug-sweep`, `suit-up` when web files changed, and `triage-report`. `full` adds `load-sim` and `perf-watch`. `launch` adds `ship-check`. |
 | `kit-flow` | `/flow` | `docsync`, `feature-map`, `open-loops`, then a `handoff` row. `/flow start` reads the handoff and the open questions instead. |
 | `kit-feature` | `/feature` | `/build`, then `/break` at `quick`, then `/flow`. |
 

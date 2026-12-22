@@ -64,7 +64,7 @@ inside a failing gate, verification before any step is reported done.
 | Break & Test | bug-sweep | `/sweep`, `/hunt` |
 | Break & Test | load-sim | `/load`, `/sim` |
 | Break & Test | perf-watch | `/perf`, `/mon` |
-| Break & Test | ui-sweep | `/ui` |
+| Break & Test | suit-up | `/suit`, `/ui` |
 | Break & Test | triage-report | `/triage`, `/report` |
 | Break & Test | ship-check | `/ship`, `/ready` |
 | Docs & Flow | docsync | `/docs`, `/ds` |

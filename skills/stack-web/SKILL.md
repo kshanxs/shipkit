@@ -109,6 +109,10 @@ fix a flex child.
   `overflow-wrap: anywhere` (Tailwind v4: `min-w-0 wrap-anywhere`). Unlike `break-word`,
   `anywhere` lowers the element's min-content width, so the item can shrink. Use `truncate` with a
   `title` only where the full value is not needed.
+- A row of fixed-width parts (`shrink-0` labels, badges, times) beside one `flex-1 min-w-0` text
+  can leave the text 0 px wide on a phone. It wraps one character per line and the row grows
+  thousands of pixels tall, while nothing overflows. On narrow screens give long text a full-width
+  line of its own: `flex-wrap` on the row, then `max-sm:order-last max-sm:basis-full` on the text.
 - When a spill is reported on one screen, search every screen for flex and grid children that
   render such fields without `min-w-0`.
 - Mocks and seeds hold one long, unbroken, realistic value for each field that shows outside text
@@ -249,6 +253,13 @@ function auditSpill() {
 For a wider sweep, append a long unbroken token (`/srv/app/data/subfolder/a-long-file-name.json`)
 to each text leaf and run the check again; it finds every place that would spill. Expect noise
 from short fixed labels (counts, times, badges) and keep the places that can hold outside text.
+
+**Squeezed text at each width.** Text squeezed into a narrow box passes both overflow checks:
+`scrollWidth` equals `innerWidth` and no box spills. At 390 px, open the collapsed sections
+(`<details>`, accordions), then flag any element with 20 or more characters of its own text that is
+under about 110 px wide and more than 3 lines tall. suit-up's `walk.cjs` and `check_layout.py` run
+this check with the page-width, tap-target, control-name and text-size checks, at desktop and phone
+widths.
 
 **Compression on a server that serves the app itself.** When the project's own server sends the
 built front end and its JSON, with no web server (nginx, Caddy) in front, nothing compresses them

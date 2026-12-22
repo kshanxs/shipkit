@@ -25,7 +25,7 @@ flowchart LR
     harden --> docsync
     harden --> sweep[bug-sweep] --> triage[triage-report]
     harden --> load[load-sim] --> perf[perf-watch] --> triage
-    ui[ui-sweep] --> triage
+    suit[suit-up] --> triage
     docsync <--> fmap[feature-map]
 
     classDef b fill:#1d4ed8,color:#fff,stroke:#1d4ed8
@@ -33,7 +33,7 @@ flowchart LR
     classDef f fill:#047857,color:#fff,stroke:#047857
     classDef a fill:#6d28d9,color:#fff,stroke:#6d28d9
     class stacks b
-    class harden,sweep,load,perf,triage,ui t
+    class harden,sweep,load,perf,triage,suit t
     class docsync,fmap f
     class cerebro,fanout a
 ```

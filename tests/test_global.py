@@ -57,6 +57,33 @@ class Global(unittest.TestCase):
         self.assertIn("is not shipkit's", result.stdout)
         self.assertEqual((mine / "SKILL.md").read_text(), "mine")
 
+    def test_a_rerun_removes_links_to_what_this_checkout_no_longer_ships(self) -> None:
+        self.assertEqual(self.install().returncode, 0)
+        skills, commands = self.home / ".claude/skills", self.home / ".claude/commands"
+        old_skill, old_command = skills / "retired-skill", commands / "retired.md"
+        old_skill.symlink_to(REPO / "skills/retired-skill")
+        old_command.symlink_to(REPO / "skills/switchboard/commands/retired.md")
+        alias = skills / "my-alias"
+        alias.symlink_to(REPO / "skills/docsync")
+        elsewhere = skills / "other-pack"
+        elsewhere.symlink_to(Path(self.dir.name) / "other-pack/skills/other-pack")
+        dry = self.install("--dry-run")
+        self.assertIn(f"would remove {old_skill}", dry.stdout)
+        self.assertTrue(old_skill.is_symlink())
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("changed 2 item", result.stdout)
+        self.assertFalse(old_skill.is_symlink() or old_command.is_symlink())
+        self.assertTrue(alias.is_symlink() and elsewhere.is_symlink())
+        self.assertEqual(sorted(p.name for p in skills.iterdir()), sorted([*SKILLS, "my-alias", "other-pack"]))
+
+    def test_uninstall_also_removes_links_to_what_is_no_longer_shipped(self) -> None:
+        self.assertEqual(self.install().returncode, 0)
+        old = self.home / ".claude/skills/retired-skill"
+        old.symlink_to(REPO / "skills/retired-skill")
+        self.assertEqual(self.install("--uninstall").returncode, 0)
+        self.assertEqual(list((self.home / ".claude/skills").iterdir()), [])
+
     def test_hooks_keep_other_settings_and_uninstall_restores_them(self) -> None:
         settings = self.home / ".claude/settings.json"
         original = {"theme": "dark", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "mine"}]}]}}

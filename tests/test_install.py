@@ -67,7 +67,7 @@ class Install(unittest.TestCase):
         result = install(self.target, "--claude", "--skills", "kit-break")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         names = sorted(p.parent.name for p in (self.target / ".claude/skills").glob("*/SKILL.md"))
-        self.assertEqual(names, ["bug-sweep", "docsync", "harden", "kit-break", "load-sim", "perf-watch", "profile", "ship-check", "switchboard", "triage-report", "ui-sweep"])
+        self.assertEqual(names, ["bug-sweep", "docsync", "harden", "kit-break", "load-sim", "perf-watch", "profile", "ship-check", "suit-up", "switchboard", "triage-report"])
         self.assertTrue((self.target / ".claude/commands/break.md").exists())
 
     def test_link_makes_claude_and_trae_point_at_agents(self) -> None:
@@ -91,6 +91,52 @@ class Install(unittest.TestCase):
         result = install(self.target, "--claude")
         self.assertIn("skip", result.stdout)
         self.assertEqual((mine / "SKILL.md").read_text(), "---\nname: docsync\ndescription: mine\n---\n")
+
+    def plant_old_skill(self, layout: str) -> Path:
+        """A skill an earlier shipkit installed and this one no longer ships (a renamed skill)."""
+        old = self.target / layout / "skills/retired-skill"
+        old.mkdir(parents=True)
+        (old / "SKILL.md").write_text("---\nname: retired-skill\ndescription: old\n---\n")
+        (old / ".shipkit").write_text("shipkit 0.1.0\n")
+        return old
+
+    def test_a_rerun_removes_skills_shipkit_installed_and_no_longer_ships(self) -> None:
+        old = self.plant_old_skill(".claude")
+        mine = self.target / ".claude/skills/my-own-notes"
+        mine.mkdir(parents=True)
+        (mine / "notes.md").write_text("mine")
+        link = self.target / ".claude/skills/my-link"
+        link.symlink_to("../../somewhere/else")
+        dry = install(self.target, "--claude", "--dry-run")
+        self.assertIn("would remove .claude/skills/retired-skill", dry.stdout)
+        self.assertTrue(old.exists())
+        result = install(self.target, "--claude")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("remove .claude/skills/retired-skill: shipkit no longer ships it", result.stdout)
+        self.assertFalse(old.exists())
+        self.assertEqual((mine / "notes.md").read_text(), "mine")
+        self.assertTrue(link.is_symlink())
+
+    def test_a_rerun_with_link_removes_the_old_copy_and_its_links(self) -> None:
+        self.assertEqual(install(self.target, "--all", "--link").returncode, 0)
+        old = self.plant_old_skill(".agents")
+        links = [self.target / layout / "skills/retired-skill" for layout in (".claude", ".trae")]
+        for link in links:
+            link.symlink_to("../../.agents/skills/retired-skill")
+        result = install(self.target, "--all", "--link")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(old.exists())
+        for link in links:
+            self.assertFalse(link.is_symlink() or link.exists(), link)
+
+    def test_a_partial_install_keeps_the_other_skills_shipkit_still_ships(self) -> None:
+        self.assertEqual(install(self.target, "--claude").returncode, 0)
+        old = self.plant_old_skill(".claude")
+        result = install(self.target, "--claude", "--skills", "docsync")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        names = sorted(p.parent.name for p in (self.target / ".claude/skills").glob("*/SKILL.md"))
+        self.assertEqual(names, SKILLS)
+        self.assertFalse(old.exists())
 
     def test_an_existing_config_is_kept_and_unknown_skills_are_refused(self) -> None:
         (self.target / "shipkit.toml").write_text("# mine\n")

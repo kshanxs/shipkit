@@ -280,7 +280,7 @@ def cond_scope_seed(f: Facts) -> tuple[str, str]:
 
 
 def cond_web_changes(f: Facts) -> tuple[str, str]:
-    if "ui-sweep" in f.routed:
+    if "suit-up" in f.routed:
         return RUN, "the request is about the interface"
     hits = f.touches("web")
     if hits:
@@ -416,7 +416,7 @@ def plan(name: str, f: Facts, tier: str = "quick", mode: str = "end") -> list[St
         steps.append(Step(name, s["skill"], s["do"], state, reason))
     for step in steps:
         if step.skill == "triage-report" and step.state == RUN:
-            fed = [x.skill for x in steps if x.state == RUN and x.skill in ("harden", "bug-sweep", "ui-sweep", "load-sim", "perf-watch")]
+            fed = [x.skill for x in steps if x.state == RUN and x.skill in ("harden", "bug-sweep", "suit-up", "load-sim", "perf-watch")]
             if fed:
                 step.reason = "one report from " + ", ".join(fed)
             else:

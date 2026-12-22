@@ -16,7 +16,8 @@ git clone https://github.com/kshanxs/shipkit
 
 The installer copies each skill without its tests, adds the slash commands and the `AGENTS.md`
 table, and writes `shipkit.toml` when the project has none. It then checks that every skill and
-command resolves, and stops with the fix when one does not. Re-run it to update.
+command resolves, and stops with the fix when one does not. Re-run it to update: it also removes the
+skills it installed before and no longer ships (a renamed skill), and never a folder it did not install.
 
 | Option | What it does |
 |---|---|
@@ -39,7 +40,8 @@ python3 shipkit/skills/switchboard/scripts/doctor.py
 ```
 
 The skills are symlinked into `~/.claude` and `~/.codex`, so `git pull` in the clone updates every
-project. Skills you wrote yourself are never overwritten. Hooks act only in projects that have a
+project. After a pull that renames or drops a skill, run it again to remove the old links. Skills you
+wrote yourself are never overwritten or removed. Hooks act only in projects that have a
 `shipkit.toml`.
 
 | Option | What it does |

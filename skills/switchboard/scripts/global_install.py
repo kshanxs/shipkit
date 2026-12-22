@@ -4,8 +4,9 @@
     install.sh --global [--claude] [--codex] [--hooks] [--dry-run]
     install.sh --global --uninstall [--dry-run]
 
-Skills are links into this checkout, so `git pull` updates them. With neither --claude nor --codex,
-it uses each agent whose folder exists. A file or link that is not shipkit's is never replaced.
+Skills are links into this checkout, so `git pull` updates them; a re-run removes the links to skills
+and commands the checkout no longer ships. With neither --claude nor --codex, it uses each agent whose
+folder exists. A file or link that is not shipkit's is never replaced or removed.
 --hooks adds the router and the docs check to ~/.claude/settings.json; they act only in projects
 with a shipkit.toml.
 """
@@ -28,6 +29,15 @@ HOOKS = {"UserPromptSubmit": ("route", 10), "Stop": ("stop", 30)}
 
 def skill_names() -> list[str]:
     return sorted(p.parent.name for p in SKILLS.glob("*/SKILL.md"))
+
+
+def gone(folder: Path, source: Path, shipped: set[str]) -> list[Path]:
+    """Links an earlier run made (folder/<name> -> source/<name>) for what is no longer shipped."""
+    if not folder.is_dir():
+        return []
+    return sorted(
+        p for p in folder.iterdir() if p.name not in shipped and p.is_symlink() and Path(os.path.normpath(p.parent / os.readlink(p))) == source / p.name
+    )
 
 
 def ours(path: Path) -> bool:
@@ -175,6 +185,13 @@ def main(argv: list[str]) -> int:
         for file in command_files:
             dest = claude / "commands" / file.name
             run.unlink(dest) if args.uninstall else run.link(dest, file)
+    retired = [p for home_dir in homes for p in gone(home_dir, SKILLS, set(names))]
+    if use_claude:
+        retired += gone(claude / "commands", COMMANDS, {file.name for file in command_files})
+    for dest in retired:
+        run.unlink(dest)
+        if not args.dry_run:
+            print(f"removed {dest}: shipkit no longer ships it")
     hooks_changed = False
     if args.uninstall and settings.exists():
         hooks_changed = remove_hooks(data)
