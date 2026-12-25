@@ -59,7 +59,7 @@ project. In Codex, Antigravity, Grok Build or Muse Code, write `@command` instea
 ## Skills
 
 These are the ones to start with. The kits run the other skills for you.
-[All 27 skills, 4 kits and the autopilot](docs/skills.md).
+[All 28 skills, 4 kits and the autopilot](docs/skills.md).
 
 ### Kits
 
@@ -81,6 +81,7 @@ These are the ones to start with. The kits run the other skills for you.
 | [ship-check](skills/ship-check/) | `/ship` | Read-only launch audit against a checklist. An item counts as done only with a real file path. |
 | [docsync](skills/docsync/) | `/docs` | The docs contract: changelog, spec and tracker change with the code, enforced by `check_docs.py` and git hooks |
 | [ketchup](skills/ketchup/) | `/ketchup` | Catch up on a thread or branch: what changed, whether the work is still needed, and every call waiting on you |
+| [clean-slate](skills/clean-slate/) | `/clean` | Clean Slate: free disk space without losing work. It finds what fills the disk, proves each folder is saved elsewhere and unused, and clears what you agree to, on any of your machines |
 | [fanout](skills/fanout/) | `/fanout` | Run several agents at once, each in its own worktree, and land their branches one at a time |
 | [t3-cerebro](skills/t3-cerebro/) | `/cerebro` | Pick the provider, model and effort for each T3 Code subagent from quota, researched scores and your own results |
 | [crucible](skills/crucible/) | `/crucible` | Multi-agent build: evals first, parallel builders, a separate verifier and judge, three retries, each lesson kept as a rule |

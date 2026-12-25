@@ -30,8 +30,8 @@ flowchart LR
 A step whose traits are missing from the [project profile](configuration.md) is skipped. Each
 step's traits are its `needs` in [kits.toml](../skills/switchboard/kits.toml).
 
-Kits and the autopilot never start `agent-sandbox`, `crucible`, `moonshot` or `ketchup`. Call those
-by name. `t3-cerebro` is not a step either: `fanout` uses it to pick each agent's model in T3 Code.
+Kits and the autopilot never start `agent-sandbox`, `crucible`, `moonshot`, `ketchup` or
+`clean-slate`. Call those by name. `t3-cerebro` is not a step either: `fanout` uses it to pick each agent's model in T3 Code.
 
 ## The autopilot
 
