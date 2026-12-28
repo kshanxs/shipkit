@@ -60,6 +60,27 @@ API returned; it never grants one.
 - App-side endpoints (Expo API Routes) are thin adapters only: never business rules, never the
   database, never a permission decision.
 
+## Check it on a device
+
+A unit test and a still screenshot miss these. Check on an emulator, simulator or phone:
+
+- **Motion:** record it (`adb shell screenrecord`, `xcrun simctl io booted recordVideo`) and read it
+  frame by frame. A screen or panel moves one way and settles, with no overshoot or reversal. Give a
+  whole page or a large panel a timing curve, not a spring, and move parts that travel together with
+  the same duration and easing. A spring given only `damping` takes the library's other defaults,
+  which may be tuned for a far larger damping (Reanimated 4: stiffness 900, mass 4), so it rings:
+  set `damping`, `stiffness` and `mass` together.
+- **Forms:** look at every form screen with the keyboard open, at 200% text, on a small phone
+  (360 x 640 dp) and in every theme. Headers and pictures neither cover the text nor shift or
+  shrink badly, and no word breaks in the middle. Lay options out in fewer columns when
+  `useWindowDimensions().fontScale` is large.
+- **Scripted `adb`:** it reads standard input, so in a script fed to a shell
+  (`ssh host 'bash -s' < script`) give it `</dev/null` (stack-cli, Shell).
+
+In tests, keep one stand-in (mock) for each native library, in the set-up that every test file
+loads. A private mock in one file lacks what a later change imports, and fails a suite that looks
+unrelated: after changing shared UI code, run the whole suite.
+
 ## Commands
 
 ```bash

@@ -52,6 +52,13 @@ other; shared code goes in a package, and a boundary check in CI holds it.
   answer.
 - A loader starts a request and never waits for it; the page's hook uses the same query options,
   or the request is made twice.
+- Only a change of page scrolls to the top; a changed filter, tab or year kept in the search params
+  keeps the reader's place. A router's scroll restoration may treat every change of the address as
+  a new page: check what yours does, and turn the reset off for those changes (TanStack Router
+  `resetScroll: false`, React Router `preventScrollReset`, or one rule in the router's set-up, which
+  also covers switches added later). A paging offset, or tabs that act as pages, may count as new
+  pages. Content that loads shorter than before can still pull the reader up: hold the page's height
+  while it loads. When one app of a repository has this, check the others (suit-up has the probe).
 - Split pages into their own chunks (`React.lazy` per route) when the entry chunk is large, and
   prefetch the other route chunks in `requestIdleCallback` once the app is ready, so navigation
   stays instant without growing the entry. Browser checks then wait for the destination element
@@ -217,6 +224,9 @@ typecheck, test, lint (compare with the baseline count), build. Tests run in a D
 has no formatter configured, do not run one: it would rewrite every file. Run Vite+ through the
 project's script or `node_modules/.bin/vp`: `npx vp` without the local install fetches an unrelated
 npm package named `vp`.
+
+Make a check fail once before trusting its pass: a typecheck script can exit 0 having read no file
+([references/vite.md](references/vite.md)).
 
 **DOM tests that fail in storage setup.** Recent Node versions ship their own Web Storage, and a
 global `localStorage` from the runtime can shadow the one happy-dom or jsdom provides (the runner
