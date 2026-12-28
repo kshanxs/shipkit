@@ -30,6 +30,7 @@ and let `switchboard` route it.
 | | `/loops` | `/oq` | [open-loops](../skills/open-loops/) |
 | | `/handoff` | | [handoff](../skills/handoff/) |
 | | `/ketchup` | `/catchup` | [ketchup](../skills/ketchup/) |
+| | `/clean` | | [clean-slate](../skills/clean-slate/) |
 | | `/skillfix` | | [shipkit-feedback](../skills/shipkit-feedback/) |
 | | `/sb` | `/route` | [switchboard](../skills/switchboard/) |
 | | `/profile` | `/configure` | [profile](../skills/profile/) |

@@ -247,6 +247,16 @@ triggers = [
   '\bwhat did i miss\b|\bwhat changed while i was (away|gone|out)\b',
 ]
 
+[clean-slate]
+short = ["clean"]
+summary = "Clean Slate: free disk space without losing work: find what fills it, prove each folder is saved and unused, clear what the user agreed to, on any machine"
+triggers = [
+  '\bclean[- ]slate\b',
+  '\bdisk( space)? (is |was |has been |almost |nearly |getting )*full\b|\b(low on|out of) (disk )?space\b|\bno space left on device\b|\bdisk (space|usage)\b',
+  '\b(free|clear|reclaim) (up )?(some |more |the )?(disk )?(space|storage)\b|\b(taking|takes|using|uses|eating) (up )?(so much |too much |all |the most |most )*(of )?(my |the )?(disk |space|storage)',
+  '\b(clear|clean|delete|prune|empty) (up |out )?(all )?(my |the )?((pnpm|npm|bun|yarn|gradle|docker|package|build|uv|pip|cargo|homebrew)( and |, | )?)+(images?|caches?)\b',
+]
+
 [shipkit-feedback]
 short = ["skillfix"]
 summary = "Turn a lesson from project work into a generic shipkit pull request, or a reviewed issue filed automatically on opt-in"

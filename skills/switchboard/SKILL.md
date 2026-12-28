@@ -72,6 +72,7 @@ inside a failing gate, verification before any step is reported done.
 | Docs & Flow | open-loops | `/loops`, `/oq` |
 | Docs & Flow | handoff | `/handoff` |
 | Docs & Flow | ketchup | `/ketchup`, `/catchup` |
+| Docs & Flow | clean-slate | `/clean` |
 | Docs & Flow | shipkit-feedback | `/skillfix` |
 | Docs & Flow | switchboard | `/sb`, `/route` |
 | Docs & Flow | profile | `/profile`, `/configure` |

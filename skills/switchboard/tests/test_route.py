@@ -27,7 +27,7 @@ EXPECTED = {
     "stack-backend", "stack-web", "stack-native", "stack-cli", "wire-api", "seedbed", "fanout", "harden", "bug-sweep",
     "load-sim", "perf-watch", "triage-report", "ship-check", "docsync", "feature-map", "open-loops", "handoff", "switchboard",
     "kit-build", "kit-break", "kit-flow", "kit-feature", "autopilot", "profile", "shipkit-feedback", "suit-up",
-    "stack-container", "agent-sandbox", "moonshot", "crucible", "ketchup", "t3-cerebro",
+    "stack-container", "agent-sandbox", "moonshot", "crucible", "ketchup", "t3-cerebro", "clean-slate",
 }  # fmt: skip
 
 
@@ -64,6 +64,10 @@ class Picking(unittest.TestCase):
         self.assertIn("moonshot", names("distill this PR into small ones"))
         self.assertIn("suit-up", names("suit up the settings page"))
         self.assertIn("suit-up", names("time to suit up"))
+        for ask in ("my disk is full", "run the clean slate protocol", "what is taking so much space on my laptop", "clear the pnpm and gradle caches", "no space left on device"):
+            self.assertIn("clean-slate", names(ask))
+        for ask in ("clean up this function", "clear the cache when a price changes", "too much space between the cards"):
+            self.assertNotIn("clean-slate", names(ask))
         self.assertIn("suit-up", names("the reference wraps one letter per line on a phone"))
         self.assertIn("suit-up", names("the tap targets in the header are too small"))
 

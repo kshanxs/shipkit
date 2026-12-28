@@ -35,6 +35,7 @@ Every skill and kit, by group. For aliases, see [Slash commands](commands.md).
 | [open-loops](../skills/open-loops/) | `/loops` | A register of open questions, each anchored to the code it rests on and flagged when that code changes |
 | [handoff](../skills/handoff/) | `/handoff` | Shared memory between sessions in `HANDOFF.md`: read it at the start, log one row at the end |
 | [ketchup](../skills/ketchup/) | `/ketchup` | Catch up on a thread or branch: what changed, whether the work is still needed, and every call waiting on you |
+| [clean-slate](../skills/clean-slate/) | `/clean` | Clean Slate: free disk space without losing work. It finds what fills the disk, proves each folder is saved elsewhere and unused, and clears what you agree to, on any of your machines |
 | [shipkit-feedback](../skills/shipkit-feedback/) | `/skillfix` | Turn a lesson from real work into a generic shipkit issue or pull request, kept out of the project's commits |
 | [switchboard](../skills/switchboard/) | `/sb` | The router: picks skills from commands, phrases and changed files, and runs as a hook on every message |
 | [profile](../skills/profile/) | `/profile` | Detect what the project is (SaaS, CLI, library and more) and write `shipkit.toml`, so skills run only what fits |
