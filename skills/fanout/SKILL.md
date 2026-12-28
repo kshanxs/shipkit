@@ -158,7 +158,11 @@ Resolve in the task's worktree, `git add`, `git rebase --continue`, `$F land` ag
 
 ## 6. Finish
 
-1. `check_docs.py --changed --base <base>` on the integration branch, and `$F test` once.
+1. `check_docs.py --changed --base <base>` on the integration branch, and `$F test` once. Run every
+   full suite on the joined commit (every app's, when there are several), not only the tests of what
+   was landed: shared mocks, generated indexes that point at line numbers and test catalogues can
+   break only there. The same holds after joining any two long-lived branches. After a later fix,
+   rerun them, or say by name which suites were not rerun.
 2. Tell the user what landed, the open questions the agents wrote, the decisions they made, and
    anything skipped.
 3. With the user's word, bring the integration branch into the base (`git merge --ff-only` when

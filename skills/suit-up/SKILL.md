@@ -69,6 +69,10 @@ Open the screenshots at each width, or the live page, and check:
 - **Accessibility beyond names:** radios inside `role="radiogroup"` carry `role="radio"` and
   `aria-checked`; `aria-expanded` follows its panel; Tab order follows the visual order, and Tab and
   Enter reach and use every control.
+- **Keeping the place:** at each width, scroll down, use every filter, tab, year and toggle, and
+  compare the clicked control's position on screen before and after (`getBoundingClientRect().top`,
+  not `scrollY`: content above it may rightly get shorter). A jump to the top means the router took
+  the change for a new page (stack-web, Routing). Found in one app, check every app.
 - **Data states:** an empty filtered list says why ("No items match", "Clear filters"); an API error
   shows where the action happened; "just now" re-reads the server.
 - **Modes:** a filter or a narrowed mode often has its own layout code. Choose one and measure again.

@@ -108,6 +108,12 @@ Write these into the project's test matrix with the project's own words.
 | The migrations, not `create_all` | A test that runs the real migration chain |
 | Many tenants at once **[multi-tenant]** | load-sim |
 
+**A candidate is not yet a leak.** An attack on another tenant succeeded when it changed their
+records or returned their data: read the answer, then read the records back as their owner. A 2xx
+that did nothing (nothing matched, the foreign ids were ignored) held, and a harness or catalogue
+that counts "the request ran" as success reports it as a flaw. Define success by that effect before
+the run, and confirm each report against it before calling it a leak or dismissing it.
+
 **A check in Python is not a guard against a race; a constraint or a lock is.** Fixes, in order: a
 unique constraint (and the 409 it gives), `SELECT ... FOR UPDATE` on the row being decided, an
 idempotency claim.

@@ -49,6 +49,11 @@ trap 'rm -rf "$tmp"' EXIT
   pattern, so a wait-until-idle loop never ends, and `pkill -f` can kill the checking shell. Use a
   pattern that cannot match itself (`pgrep -f 'job-runne[r].sh'`), or check a PID file or a
   listening port.
+- A script fed on standard input (`bash -s < script`, `ssh host 'bash -s' < script`, a heredoc)
+  shares that input with every command in it: `ssh`, `adb shell`, `ffmpeg` and others read it and
+  swallow the rest of the script, which then ends early, often with status 0. Give each
+  `</dev/null` (or `ssh -n`, `ffmpeg -nostdin`), or pass one command string to `ssh -n` instead of
+  feeding a script.
 - macOS ships BSD tools and an old bash: `sed -i`, `readlink -f`, `date -d` and `grep -P` differ.
   Avoid them in portable scripts, or check the platform first.
 - Never pipe a download into a shell without saying so. Download to a file over HTTPS, then run it.

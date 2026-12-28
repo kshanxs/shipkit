@@ -25,4 +25,6 @@ pnpm run typecheck && pnpm run test && pnpm run build     # plain Vite
 vp check && vp test && vp build                           # Vite+
 ```
 
+`scripts/check_typecheck.py <app folder>` names a `tsc` script that checks no files.
+
 The full instructions the agent follows are in [SKILL.md](SKILL.md).
