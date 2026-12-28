@@ -118,6 +118,14 @@ the run, and confirm each report against it before calling it a leak or dismissi
 unique constraint (and the 409 it gives), `SELECT ... FOR UPDATE` on the row being decided, an
 idempotency claim.
 
+**Path rules.** When a middleware or shared rule decides access by matching the request path (a lock
+screen, read-only mode, frozen account, or actions blocked while support acts for a customer), test
+each forbidden request with a forged `Host` containing `/` and `?`, with an id written as `+1`,
+`1.0`, `01` and non-ASCII digits, and with a doubled slash, a trailing slash and an encoded slash.
+Each must be refused or answer 404. A URL rebuilt from headers or a narrow regex such as `\d+` can
+miss what the router still accepts; attach the rule to the matched route name or template when you
+can. Skip this where every route declares its own checks and no shared rule reads the path.
+
 ## Offline and sync **[offline]**
 
 Offline changes fail silently: the person sees "saved", and the server decides hours later. Every

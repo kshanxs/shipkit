@@ -66,6 +66,11 @@ When the project is not multi-tenant:
 - **[self-hosted]** Every state-changing route refuses a foreign or missing `Origin` (or checks a
   CSRF token); the `Host` header is checked against an allow-list (DNS rebinding); the server binds
   where the docs say; secrets and tokens are stored `0600` and never logged.
+- When any rule decides access over the request path (with or without tenants), read the path from
+  the server's routing scope in one function (never from a URL rebuilt from headers, enforced by a
+  test or lint rule), and in a pattern that forbids, write an id as "anything but a slash" — or
+  attach the rule to the matched route's name or template. Check proxies and gateways too: two
+  layers that parse the path differently create the same gap.
 
 ## The request's transaction
 

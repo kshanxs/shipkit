@@ -176,6 +176,35 @@ function probeLayout({ label = location.pathname, root = 'main', card = '' } = {
     past.sort((a, b) => b.r - a.r).splice(3)
   }
 
+  // Sideways-scrolling boxes whose own right edge clips buttons, links or fields. Skips code blocks,
+  // tab strips and carousels, which scroll by design.
+  const isScroller = (el) => /auto|scroll/.test(style(el).overflowX) && el.scrollWidth > el.clientWidth + 1
+  const hiddenActions = []
+  for (const el of document.body.querySelectorAll(CONTROLS)) {
+    if (el.closest('[aria-hidden="true"],[inert],pre,[role=tablist],[aria-roledescription="carousel"]')) continue
+    if (el.parentElement.closest(CONTROLS) || !visible(el)) continue
+    let scroller = null
+    for (let up = el.parentElement; up && up !== document.body && up !== document.documentElement; up = up.parentElement) {
+      if (isScroller(up)) {
+        scroller = up
+        break
+      }
+    }
+    if (!scroller) continue
+    const box = scroller.getBoundingClientRect()
+    const edge = box.left + scroller.clientLeft + scroller.clientWidth
+    const r = el.getBoundingClientRect()
+    if (r.right <= edge + 1) continue
+    const name = nameOf(el)
+    hiddenActions.push({
+      scroller: what(scroller),
+      name: (name || what(el)).slice(0, 40),
+      what: what(el),
+      r: Math.round(r.right),
+      edge: Math.round(edge),
+    })
+  }
+
   return {
     label,
     width: innerWidth,
@@ -189,5 +218,6 @@ function probeLayout({ label = location.pathname, root = 'main', card = '' } = {
     past,
     controls,
     texts,
+    hiddenActions,
   }
 }

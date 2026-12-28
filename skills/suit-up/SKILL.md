@@ -35,7 +35,8 @@ python3 "$SK/suit-up/scripts/check_layout.py" views.json
 | Kind | What it measured | Fix |
 |---|---|---|
 | `squeeze` | 20+ characters in a box under 110 px wide, over 3 lines: fixed-width siblings left the text no room | Its own line on a phone (section 3) |
-| `wide` | The page scrolls sideways (it names what sticks out), or a phone lays the page out wider than its screen | `min-w-0 wrap-anywhere` on the flex child, `max-w-full`, `overflow-x-auto` on a table's wrapper; the viewport tag |
+| `wide` | The page scrolls sideways (it names what sticks out), or a phone lays the page out wider than its screen | `min-w-0 wrap-anywhere` on the flex child, `max-w-full`, `overflow-x-auto` on a data-only table's wrapper (not alone when a row has actions); the viewport tag |
+| `hidden-action` | On desktop, a button, link or field sits past the right edge of a sideways-scrolling box (skips code blocks, tab strips and carousels) | In order: stack secondary facts under a main one, let the longest text column shorten, then keep the action column in view (for example sticky right) |
 | `tap` | On touch, a control under 40 x 40 px. A checkbox counts with its label; a link inside a sentence is exempt | `min-h-10 min-w-10`, or `pointer-coarse:` to keep the desktop dense |
 | `unnamed` | A button, link or field a screen reader announces with no name | `aria-label`, a `<label>` or visible text; `aria-hidden="true"` on the icon |
 | `tiny` | Text under 13 px on a phone | 13 px or more |

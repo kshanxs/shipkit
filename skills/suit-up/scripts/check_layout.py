@@ -13,11 +13,12 @@ Each file holds one view, a list of views, or one view a line. What it reports f
            common in the run, so give it every page at once: each page alone looks consistent with itself)
   split    two cards side by side that part at a different place from the rows above
   spill    a chart, table or image drawn outside its card
-  wide     a page that scrolls sideways, or a phone page laid out wider than the screen
-  squeeze  20 or more characters in a box under 110 px wide, more than 3 lines tall
-  unnamed  a button, link or field a screen reader announces with no name
-  tap      on a touch screen or a phone, a control under 40 x 40 px
-  tiny     on a phone, text under 13 px
+  wide          a page that scrolls sideways, or a phone page laid out wider than the screen
+  hidden-action on desktop, a button, link or field clipped past the right edge of a sideways-scrolling box
+  squeeze       20 or more characters in a box under 110 px wide, more than 3 lines tall
+  unnamed       a button, link or field a screen reader announces with no name
+  tap           on a touch screen or a phone, a control under 40 x 40 px
+  tiny          on a phone, text under 13 px
 
 The same finding on several views is reported once, with the other views named. Exit code: 0 nothing
 found, 1 findings, 2 nothing usable to read. It judges measurements only: look at the pages too.
@@ -139,6 +140,28 @@ def wide(view: dict) -> list[dict]:
     return found
 
 
+def hidden_actions(view: dict) -> list[dict]:
+    if view.get("width", PHONE) < PHONE:
+        return []
+    clipped = view.get("hiddenActions", [])
+    if not clipped:
+        return []
+    by_scroller: dict[str, list[dict]] = {}
+    for item in clipped:
+        by_scroller.setdefault(item.get("scroller", "container"), []).append(item)
+    found = []
+    for scroller, items in by_scroller.items():
+        counts = Counter(item["name"] for item in items)
+        parts = [f'"{name}" ({n})' if n > 1 else f'"{name}"' for name, n in list(counts.items())[:3]]
+        more = f" and {len(counts) - 3} more" if len(counts) > 3 else ""
+        worst = max(item["r"] - item["edge"] for item in items)
+        found.append({
+            "kind": "hidden-action",
+            "note": f"{len(items)} control(s) up to {worst} px past the right edge of {scroller}: {', '.join(parts)}{more}",
+        })
+    return found
+
+
 def squeezed(view: dict) -> list[dict]:
     texts = [t for t in view.get("texts", []) if t["chars"] >= SQUEEZE_CHARS and t["w"] < SQUEEZE_WIDTH and t["lines"] > SQUEEZE_LINES]
     return grouped("squeeze", texts, lambda t: t["w"], lambda w, group: f'text {w} px wide, up to {max(t["lines"] for t in group)} lines')
@@ -178,7 +201,7 @@ def judge(views: list[dict], gap: int | None = None) -> tuple[dict[int, int | No
         usual = gaps[view.get("width", 0)]
         odd = [{"kind": "gap", "note": f'{s["px"]} px, not {usual}, {s["note"]}'} for s in one if usual is not None and abs(s["px"] - usual) > 1]
         found = []
-        for finding in [*holes(view), *blanks(view), *splits(view), *spills(view), *odd, *wide(view), *squeezed(view), *unnamed(view), *taps(view), *tiny(view)]:
+        for finding in [*holes(view), *blanks(view), *splits(view), *spills(view), *odd, *wide(view), *hidden_actions(view), *squeezed(view), *unnamed(view), *taps(view), *tiny(view)]:
             seen = first.setdefault((finding["kind"], finding["note"]), finding)
             if seen is finding:
                 found.append(finding)
@@ -233,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             for one in view["found"]:
                 also = one.get("also", [])
                 more = f" and {len(also) - 3} more" if len(also) > 3 else ""
-                print(f"  {one['kind']:<7} {one['note']}" + (f" (also on {', '.join(also[:3])}{more})" if also else ""))
+                print(f"  {one['kind']:<13} {one['note']}" + (f" (also on {', '.join(also[:3])}{more})" if also else ""))
     if empty:
         more = f" and {len(empty) - 5} more" if len(empty) > 5 else ""
         print(f"no cards on: {', '.join(empty[:5])}{more} (a page of cards that shows none did not load)")
