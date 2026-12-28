@@ -40,7 +40,9 @@ list the pricing facts your plans have.
 The checklist's `[sources]`: the tracker, the open questions, the bug register, the deployment and
 infrastructure docs, CI workflows, security code, legal pages and pricing. **Documents can be
 stale: confirm every claim in the code.** When a document says built or not built, check the code
-and flag the stale document.
+and flag the stale document. When you run a check by hand because CI could not, compare its exit
+status with what CI reported, and read the last green log for hidden failures (such as a piped step
+without `pipefail`).
 
 ## 2. The report
 

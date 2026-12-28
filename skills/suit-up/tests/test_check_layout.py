@@ -159,12 +159,26 @@ class CheckLayout(unittest.TestCase):
                 code = check_layout.main([str(path), *args])
         return code, out.getvalue(), err.getvalue()
 
+    def test_controls_clipped_inside_a_sideways_scroller_on_desktop(self) -> None:
+        clipped = [
+            {"scroller": "div.overflow-x-auto", "name": "Edit", "what": "button", "r": 1220, "edge": 1100},
+            {"scroller": "div.overflow-x-auto", "name": "Edit", "what": "button", "r": 1220, "edge": 1100},
+            {"scroller": "div.overflow-x-auto", "name": "Row menu", "what": "button", "r": 1290, "edge": 1100},
+        ]
+        _, report = check_layout.judge([view(hiddenActions=clipped)])
+        self.assertEqual([one["kind"] for one in report[0]["found"]], ["hidden-action"])
+        note = report[0]["found"][0]["note"]
+        self.assertIn("3 control(s) up to 190 px past the right edge of div.overflow-x-auto", note)
+        self.assertIn('"Edit" (2)', note)
+        self.assertIn('"Row menu"', note)
+        self.assertEqual(self.kinds(phone(hiddenActions=clipped)), [[]])
+
     def test_the_command_reads_a_list_or_lines_and_its_exit_code_says_which(self) -> None:
         uneven = view(card("Tall", 0, 0, 492, 500), card("Short", 508, 0, 1000, 200), label="/fees")
         self.assertEqual(self.run_main(json.dumps([EVEN]))[0], 0)
         code, out, _ = self.run_main("\n".join(json.dumps(one) for one in (EVEN, uneven)))
         self.assertEqual(code, 1)
-        self.assertIn('/fees\n  hole    492 x 300 px under "Short"', out)
+        self.assertIn('/fees\n  hole          492 x 300 px under "Short"', out)
         self.assertIn("1 findings in 1 of 2 views", out)
         code, out, _ = self.run_main(json.dumps(uneven), "--json")
         self.assertEqual((code, json.loads(out)["total"]), (1, 1))

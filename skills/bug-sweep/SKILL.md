@@ -96,7 +96,8 @@ attack log, and the two matrices.
     is read-only
 - **Authorization:** a missing permission check, role escalation through a client header, a guest
   past their project, a member editing another's record, demo or test routes reachable outside
-  development.
+  development, or a middleware or shared rule that matches the URL as text (rebuilt from headers, or
+  narrower than the router's parser such as `\d+`).
 - **Sign-in and sessions** **[accounts]** (attack matrix section 7): a session issued for anyone but who proved the
   code; sign-up over an existing account; old codes still live; tries counted without a lock;
   deactivated users refreshing; reused second-factor codes; test-auth gating.
@@ -119,6 +120,9 @@ attack log, and the two matrices.
 - **Scripts and the command line** **[cli]** **[shell]**: input reaching `sh -c`, `eval` or an
   unquoted variable; temp files in a shared folder with a guessable name; a failure halfway that
   leaves the machine broken; a second run that does damage; `set -euo pipefail` missing.
+- **CI workflows:** `run:` steps that pipe a command (for example into `grep` or `tee`) without
+  `shell: bash` or `set -o pipefail`. Without `shell:`, GitHub runs Linux steps as `bash -e {0}`
+  with no `pipefail`, so a failing command stays green; `shell: bash` gives `-eo pipefail`.
 - **Money** **[money]** (section 8): decimals everywhere (no float), rounding, partial payments, refunds (twice,
   over, pending), the account from the server, the mock provider refused in production, webhook
   signature, replay and order.
